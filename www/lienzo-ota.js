@@ -97,7 +97,7 @@ async function bajar(w) {
     setEstado('Descargando ' + w.version + '…');
     var t;
     var limite = new Promise(function (_, no) { t = setTimeout(function () { no(new Error('La descarga tardó más de 90 segundos')); }, 90000); });
-    try { ya = await Promise.race([U.download({ url: w.url, version: w.version }), limite]); }
+    try { ya = await Promise.race([U.download({ url: w.url, version: w.version, checksum: w.sha256 }), limite]); }
     finally { clearTimeout(t); }
   }
   ST.pend = { id: ya.id, version: w.version }; save();
