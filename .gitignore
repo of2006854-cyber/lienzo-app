@@ -1,0 +1,12 @@
+node_modules/
+*.apk
+*.aab
+.gradle/
+build/
+local.properties
+android/app/lienzo.keystore
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+_prev/
+out/

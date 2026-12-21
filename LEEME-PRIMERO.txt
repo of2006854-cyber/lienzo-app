@@ -1,0 +1,30 @@
+LIENZO INFINITO - PROYECTO FINAL (Google Drive YA CONFIGURADO)
+
+Todo esta guardado aqui: no hay que volver a configurar el ID, la API ni nada de Google.
+
+  Cuenta/proyecto Google Cloud : proyecto "Lienzo" (lienzo-518318)
+  Cliente que usa la app       : "Lienzo iOS", ID de paquete com.lienzo.app
+  ID de cliente                : 659020734023-k4ha3ncsmlav99kn1sao945olrq7fal6.apps.googleusercontent.com
+  Permiso                      : drive.appdata (carpeta oculta de la app en Drive)
+  Paquete Android              : com.lienzo.app   (NO cambiar)
+
+Donde esta guardado el ID:
+  - www\index.html  (dentro del codigo, al inicio)
+  - www\lienzo-config.js
+  - android\app\src\main\AndroidManifest.xml  (bloque LIENZO-OAUTH)
+
+PARA ACTUALIZAR (ya no se usa actualizar.bat, ni Node, ni Android Studio):
+  Sube el HTML nuevo a GitHub (www/index.html). GitHub Actions lo revisa, lo publica y tus apps
+  se actualizan solas al abrirse. Mira LEEME-OTA.md.
+  Importante: el HTML nuevo debe traer la configuracion de Drive adentro (los que te de Claude la traen).
+
+PRIMERA VEZ EN OTRA COMPUTADORA:
+  1) Instala Node 20+ y Android Studio
+  2) En esta carpeta: npm install
+  3) Abre Android Studio (npm run abrir) y genera el APK
+  (no se pide ningun ID de Google)
+  OJO: un APK compilado en otra computadora tiene otra firma y no se instala encima del anterior:
+  antes haz copia de seguridad / confia en Drive.
+
+REGLA FIJA: el APK SIEMPRE va en pantalla completa en celular y tablet.
+Esta en MainActivity.java y res\values\styles.xml. No quitar al actualizar.

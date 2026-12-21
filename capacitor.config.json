@@ -1,0 +1,15 @@
+{
+  "appId": "com.lienzo.app",
+  "appName": "Lienzo infinito",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "appReadyTimeout": 20000,
+      "resetWhenUpdate": true,
+      "autoDeletePrevious": false,
+      "statsUrl": ""
+    }
+  }
+}
