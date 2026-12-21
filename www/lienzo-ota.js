@@ -197,7 +197,8 @@ function panel() {
   sc.onclick = function (e) { if (e.target === sc) cerrar(); };
   function fila(a, b) { var r = D.createElement('div'); r.className = 'r'; var x = D.createElement('span'); x.textContent = a; var y = D.createElement('b'); y.textContent = b; r.append(x, y); return r; }
   function btn(t, fn, pri) { var b = D.createElement('button'); b.textContent = t; if (pri) b.className = 'pri'; b.onclick = fn; return b; }
-  var h = D.createElement('h3'); h.textContent = 'Actualizaciones de Lienzo';
+  var h = D.createElement('h3'); h.textContent = 'Actualizaciones de Lienzo ✨';
+  var pr = D.createElement('div'); pr.textContent = 'Prueba de actualización superada'; pr.style.cssText = 'color:#4ade80;font-weight:600;margin-bottom:8px';
   var e = D.createElement('div'); e.className = 'e'; e.id = 'lota-e'; e.textContent = estado;
   var bs = D.createElement('div'); bs.className = 'b';
   bs.append(btn('Buscar actualizaciones', function () { comprobar(true); }));
@@ -207,7 +208,7 @@ function panel() {
   bs.append(btn('Restaurar versión web de fábrica', function () { cerrar(); volverAnterior(true); }));
   bs.append(btn('Cerrar', cerrar));
   var ult = ST.lastCheck ? new Date(ST.lastCheck).toLocaleString() : 'nunca';
-  p.append(h, fila('Versión web', info.web || '—'), fila('Versión nativa', (info.nativeName || '—') + ' (' + info.nativeCode + ')'),
+  p.append(h, pr, fila('Versión web', info.web || '—'), fila('Versión nativa', (info.nativeName || '—') + ' (' + info.nativeCode + ')'),
     fila('Última comprobación', ult), e, bs);
   sc.appendChild(p); D.body.appendChild(sc);
 }
