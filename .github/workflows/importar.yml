@@ -1,0 +1,37 @@
+name: Importar proyecto
+
+# Descomprime lienzo-repo-ota.zip dentro del repositorio (para poder subirlo desde el celular).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lienzo-repo-ota.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descomprimir
+        run: |
+          set -euo pipefail
+          test -f lienzo-repo-ota.zip || { echo "::error::No encuentro lienzo-repo-ota.zip en la raíz del repositorio"; exit 1; }
+          mkdir _imp
+          unzip -q lienzo-repo-ota.zip -d _imp
+          rm -rf _imp/.github
+          cp -a _imp/. .
+          rm -rf _imp lienzo-repo-ota.zip
+          chmod +x android/gradlew
+          ls
+
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "lienzo-bot"
+          git config user.email "lienzo-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Importar proyecto Lienzo"
+          git push
