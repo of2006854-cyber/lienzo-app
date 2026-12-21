@@ -1,0 +1,187 @@
+name: Publicar Lienzo
+
+# Se ejecuta solo cada vez que cambias algo en el repositorio (por ejemplo www/index.html).
+#  - Siempre: revisa el HTML, empaqueta la parte web y la publica para que las apps la descarguen.
+#  - Solo si cambió algo nativo (android/, package.json, capacitor.config.json): compila un APK nuevo.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+  workflow_dispatch:
+    inputs:
+      forzar_apk:
+        description: 'Compilar el APK aunque no haya cambios nativos'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-lienzo
+  cancel-in-progress: false
+
+env:
+  TAG: ota
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Versiones y decisión (¿hace falta un APK nuevo?)
+        id: v
+        run: |
+          set -euo pipefail
+          WEB="$(date -u +%Y).$((10#$(date -u +%m%d))).${GITHUB_RUN_NUMBER}"
+
+          # Huella de la parte nativa: si cambia, hay que compilar APK
+          FP="$(git ls-files -z android package.json capacitor.config.json | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+
+          mkdir -p _prev out
+          if gh release download "$TAG" -p version.json -D _prev --clobber 2>/dev/null; then
+            echo "Versión publicada anteriormente:"; cat _prev/version.json; echo
+          else
+            echo '{}' > _prev/version.json
+            echo "No hay versión anterior publicada (primera vez)."
+          fi
+          PREV_FP="$(jq -r '.native.fingerprint // ""' _prev/version.json)"
+          PREV_CODE="$(jq -r '.native.versionCode // 0' _prev/version.json)"
+
+          BUILD_APK=false
+          if [ "$FP" != "$PREV_FP" ] || [ "${{ inputs.forzar_apk }}" = "true" ]; then BUILD_APK=true; fi
+          if [ "$BUILD_APK" = "true" ]; then NATIVE_CODE="$(( $(date -u +%s) / 60 ))"; else NATIVE_CODE="$PREV_CODE"; fi
+
+          echo "web=$WEB"               >> "$GITHUB_OUTPUT"
+          echo "fp=$FP"                 >> "$GITHUB_OUTPUT"
+          echo "build_apk=$BUILD_APK"   >> "$GITHUB_OUTPUT"
+          echo "native_code=$NATIVE_CODE" >> "$GITHUB_OUTPUT"
+          echo "Web $WEB · APK nuevo: $BUILD_APK · código nativo: $NATIVE_CODE"
+
+      - name: Revisar que el HTML no esté roto
+        run: node tools/verificar-web.js www/index.html
+
+      - name: Preparar la parte web
+        run: |
+          node tools/preparar-web.js \
+            --web "${{ steps.v.outputs.web }}" \
+            --native "${{ steps.v.outputs.native_code }}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --commit "$GITHUB_SHA"
+
+      # ---------- Solo si hay cambios nativos ----------
+      - name: Java 21
+        if: steps.v.outputs.build_apk == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Llave de firma (la misma de siempre, para que el APK se instale encima y conserve tus datos)
+        if: steps.v.outputs.build_apk == 'true'
+        env:
+          KS_B64: ${{ secrets.LIENZO_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KS_B64:-}" ]; then
+            printf '%s' "$KS_B64" | base64 -d > android/app/lienzo.keystore
+          else
+            echo "::error::Falta el secreto LIENZO_KEYSTORE_B64 (Settings > Secrets and variables > Actions). Sin tu llave de siempre el APK no se instalaría encima del actual."
+            exit 1
+          fi
+          keytool -list -keystore android/app/lienzo.keystore -storepass android | grep -i "lienzo" || { echo "::error::La llave no es válida"; exit 1; }
+
+      - name: Instalar dependencias y sincronizar Capacitor
+        if: steps.v.outputs.build_apk == 'true'
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync android
+
+      - name: Compilar APK
+        if: steps.v.outputs.build_apk == 'true'
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace \
+            -Pvcode=${{ steps.v.outputs.native_code }} \
+            -Pvname=1.0.${{ github.run_number }}
+          cp app/build/outputs/apk/debug/app-debug.apk ../out/Lienzo.apk
+
+      # ---------- Publicar ----------
+      - name: Empaquetar la parte web
+        run: |
+          set -euo pipefail
+          ZIP="out/lienzo-web-${{ steps.v.outputs.web }}.zip"
+          (cd www && zip -r -q "../$ZIP" . -x '*.DS_Store')
+          unzip -l "$ZIP" | grep -qE '\sindex\.html$' || { echo "::error::El zip no tiene index.html en la raíz"; exit 1; }
+          ls -l out
+
+      - name: Escribir version.json
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          WEB="${{ steps.v.outputs.web }}"
+          WEBSHA="$(sha256sum "out/lienzo-web-$WEB.zip" | cut -d' ' -f1)"
+          NOTES="$(git log -1 --pretty=%s)"
+
+          if [ "${{ steps.v.outputs.build_apk }}" = "true" ]; then
+            APKSHA="$(sha256sum out/Lienzo.apk | cut -d' ' -f1)"
+            NATIVE="$(jq -n \
+              --argjson code "${{ steps.v.outputs.native_code }}" \
+              --arg name "1.0.${{ github.run_number }}" \
+              --arg url "$BASE/Lienzo.apk" --arg sha "$APKSHA" \
+              --arg fp "${{ steps.v.outputs.fp }}" --arg notes "$NOTES" \
+              '{versionCode:$code,versionName:$name,url:$url,sha256:$sha,fingerprint:$fp,notes:$notes}')"
+          else
+            NATIVE="$(jq '.native' _prev/version.json)"
+          fi
+
+          jq -n \
+            --arg web "$WEB" --arg url "$BASE/lienzo-web-$WEB.zip" --arg sha "$WEBSHA" \
+            --argjson req "${{ steps.v.outputs.native_code }}" --arg notes "$NOTES" \
+            --argjson native "$NATIVE" --arg when "$(date -u +%FT%TZ)" \
+            '{schema:1,updated:$when,web:{version:$web,url:$url,sha256:$sha,requiresNative:$req,notes:$notes},native:$native}' \
+            > out/version.json
+          cat out/version.json
+
+      - name: Publicar en GitHub Releases
+        run: |
+          set -euo pipefail
+          WEB="${{ steps.v.outputs.web }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "Lienzo · actualizaciones automáticas" \
+            --notes "No borres esta publicación: la app Lienzo la lee para actualizarse sola. Aquí está también el último APK (Lienzo.apk)." \
+            --target "$GITHUB_SHA"
+
+          # 1) primero los archivos pesados, 2) al final version.json (así nadie ve una versión a medias)
+          gh release upload "$TAG" "out/lienzo-web-$WEB.zip" --clobber
+          if [ "${{ steps.v.outputs.build_apk }}" = "true" ]; then
+            gh release upload "$TAG" out/Lienzo.apk --clobber
+          fi
+          # quitar paquetes web viejos
+          { gh release view "$TAG" --json assets -q '.assets[].name' | grep '^lienzo-web-' | grep -v "$WEB" || true; } | while read -r A; do
+            gh release delete-asset "$TAG" "$A" -y || true
+          done
+          gh release upload "$TAG" out/version.json --clobber
+
+      - name: Resumen
+        run: |
+          {
+            echo "### Lienzo publicado"
+            echo "- Versión web: \`${{ steps.v.outputs.web }}\`"
+            if [ "${{ steps.v.outputs.build_apk }}" = "true" ]; then
+              echo "- **APK nuevo compilado** (hubo cambios nativos): descárgalo en Releases → *Lienzo · actualizaciones automáticas* → \`Lienzo.apk\`, o espera a que la app te avise."
+            else
+              echo "- Sin cambios nativos: no hace falta APK. Las apps descargan la parte web solas al abrirse."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
