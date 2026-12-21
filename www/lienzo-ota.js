@@ -19,7 +19,41 @@ if (!U) return;
 
 var ST = (function () { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } })();
 ST.fail = ST.fail || [];
-var save = function () { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+/* el estado se guarda en dos sitios: si localStorage no lo conserva, queda la copia en IndexedDB */
+function copia(valor) {
+  return new Promise(function (res) {
+    var fin = function (v) { res(v || null); };
+    setTimeout(fin, 2000);
+    try {
+      var o = indexedDB.open(KEY, 1);
+      o.onupgradeneeded = function () { o.result.createObjectStore('s'); };
+      o.onerror = function () { fin(); };
+      o.onsuccess = function () {
+        try {
+          var db = o.result, tx = db.transaction('s', valor ? 'readwrite' : 'readonly'), st = tx.objectStore('s');
+          var rq = valor ? st.put(valor, 'st') : st.get('st');
+          tx.oncomplete = function () { db.close(); fin(rq.result); };
+          tx.onerror = tx.onabort = function () { db.close(); fin(); };
+        } catch (e) { fin(); }
+      };
+    } catch (e) { fin(); }
+  });
+}
+var save = function () {
+  ST.t = Date.now();
+  var txt = JSON.stringify(ST);
+  try { localStorage.setItem(KEY, txt); } catch (e) {}
+  copia(txt);
+};
+async function recuperar() {
+  try {
+    var v = JSON.parse((await copia()) || 'null');
+    if (v && (v.t || 0) > (ST.t || 0)) ST = v;
+    ST.fail = ST.fail || [];
+  } catch (e) {}
+}
+function fecha() { return ST.lastCheck ? new Date(ST.lastCheck).toLocaleString() : (busy ? 'comprobando…' : 'nunca'); }
+function pintarFecha() { var u = D.getElementById('lota-u'); if (u) u.textContent = fecha(); }
 var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
 var info = { web: '', nativeCode: 0, nativeName: '', repo: '', requires: 0 };
@@ -62,7 +96,7 @@ async function comprobar(manual) {
   try {
     if (!info.repo) throw new Error('sin repo');
     remote = await getJSON('https://github.com/' + info.repo + '/releases/download/ota/version.json');
-    ST.lastCheck = Date.now(); save();
+    ST.lastCheck = Date.now(); save(); pintarFecha();
     var w = remote.web || {}, n = remote.native || {};
 
     nativeNew = (n.versionCode && n.versionCode > info.nativeCode && n.url) ? n : null;
@@ -87,7 +121,7 @@ async function comprobar(manual) {
     }
   } catch (e) {
     setEstado('No se pudo comprobar. Se usa la versión instalada. ' + detalle(e));
-  } finally { busy = false; pintarBoton(); }
+  } finally { busy = false; pintarBoton(); pintarFecha(); }
 }
 
 async function bajar(w) {
@@ -205,8 +239,7 @@ function panel() {
   sc.onclick = function (e) { if (e.target === sc) cerrar(); };
   function fila(a, b) { var r = D.createElement('div'); r.className = 'r'; var x = D.createElement('span'); x.textContent = a; var y = D.createElement('b'); y.textContent = b; r.append(x, y); return r; }
   function btn(t, fn, pri) { var b = D.createElement('button'); b.textContent = t; if (pri) b.className = 'pri'; b.onclick = fn; return b; }
-  var h = D.createElement('h3'); h.textContent = 'Actualizaciones de Lienzo ✨';
-  var pr = D.createElement('div'); pr.textContent = 'Prueba de actualización superada'; pr.style.cssText = 'color:#4ade80;font-weight:600;margin-bottom:8px';
+  var h = D.createElement('h3'); h.textContent = 'Actualizaciones de Lienzo';
   var e = D.createElement('div'); e.className = 'e'; e.id = 'lota-e'; e.textContent = estado;
   var bs = D.createElement('div'); bs.className = 'b';
   bs.append(btn('Buscar actualizaciones', function () { comprobar(true); }));
@@ -215,9 +248,9 @@ function panel() {
   bs.append(btn('Volver a la versión web anterior', function () { cerrar(); volverAnterior(false); }));
   bs.append(btn('Restaurar versión web de fábrica', function () { cerrar(); volverAnterior(true); }));
   bs.append(btn('Cerrar', cerrar));
-  var ult = ST.lastCheck ? new Date(ST.lastCheck).toLocaleString() : 'nunca';
-  p.append(h, pr, fila('Versión web', info.web || '—'), fila('Versión nativa', (info.nativeName || '—') + ' (' + info.nativeCode + ')'),
-    fila('Última comprobación', ult), e, bs);
+  var ult = fila('Última comprobación', fecha()); ult.lastChild.id = 'lota-u';
+  p.append(h, fila('Versión web', info.web || '—'), fila('Versión nativa', (info.nativeName || '—') + ' (' + info.nativeCode + ')'),
+    ult, e, bs);
   sc.appendChild(p); D.body.appendChild(sc);
 }
 
@@ -247,6 +280,7 @@ function salud() {
 
 /* ---------- arranque ---------- */
 (async function () {
+  await recuperar();
   await leerLocal();
 
   // ¿Se aplicó una actualización la vez anterior? Si no coincide, Capacitor la revirtió porque falló.
