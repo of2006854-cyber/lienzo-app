@@ -51,6 +51,10 @@ async function getJSON(url) {
   return res.json();
 }
 
+function detalle(e) {
+  return 'Detalle: ' + ((e && e.message) || String(e)) + (e && e.code ? ' [' + e.code + ']' : '');
+}
+
 /* ---------- comprobar y descargar ---------- */
 async function comprobar(manual) {
   if (busy) return;
@@ -68,7 +72,8 @@ async function comprobar(manual) {
       if (w.requiresNative && w.requiresNative > info.nativeCode) {
         setEstado('Hay mejoras web, pero primero instala la actualización nativa.');
       } else {
-        await bajar(w);
+        try { await bajar(w); }
+        catch (e) { setEstado('Se encontró la versión ' + w.version + ', pero falló la descarga. ' + detalle(e)); }
       }
     } else if (!nativeNew) {
       setEstado('Estás al día ✓ (web ' + (info.web || '?') + ')');
@@ -81,7 +86,7 @@ async function comprobar(manual) {
       }
     }
   } catch (e) {
-    setEstado(manual ? 'No se pudo comprobar (¿sin internet?). Se usa la versión instalada.' : estado);
+    setEstado('No se pudo comprobar. Se usa la versión instalada. ' + detalle(e));
   } finally { busy = false; pintarBoton(); }
 }
 
@@ -90,7 +95,10 @@ async function bajar(w) {
   var ya = L.filter(function (b) { return b.version === w.version && b.status !== 'error'; })[0];
   if (!ya) {
     setEstado('Descargando ' + w.version + '…');
-    ya = await U.download({ url: w.url, version: w.version });
+    var t;
+    var limite = new Promise(function (_, no) { t = setTimeout(function () { no(new Error('La descarga tardó más de 90 segundos')); }, 90000); });
+    try { ya = await Promise.race([U.download({ url: w.url, version: w.version }), limite]); }
+    finally { clearTimeout(t); }
   }
   ST.pend = { id: ya.id, version: w.version }; save();
   setEstado('Actualización ' + w.version + ' lista. Se aplica al volver a abrir la app.');
@@ -174,7 +182,7 @@ estilo.textContent =
   '#lota-s{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}' +
   '#lota-p{width:min(420px,92vw);max-height:88vh;overflow:auto;padding:18px;border-radius:18px;background:var(--card,#1e1e1e);color:var(--ui-t,#f2f2f2);border:1px solid rgba(128,128,128,.35);font:14px/1.45 system-ui,sans-serif}' +
   '#lota-p h3{margin:0 0 10px;font-size:17px}#lota-p .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2)}' +
-  '#lota-p .e{margin:12px 0;padding:10px;border-radius:12px;background:rgba(128,128,128,.14)}#lota-p .b{display:flex;flex-direction:column;gap:8px}' +
+  '#lota-p .e{overflow-wrap:anywhere;margin:12px 0;padding:10px;border-radius:12px;background:rgba(128,128,128,.14)}#lota-p .b{display:flex;flex-direction:column;gap:8px}' +
   '#lota b{font-weight:600}';
 D.head.appendChild(estilo);
 
