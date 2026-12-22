@@ -614,7 +614,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-o
 <button id="bibq" title="Biblioteca" aria-label="Biblioteca"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4"/><rect x="9" y="6.5" width="6.5" height="3" rx=".6"/></svg></button>
 <div id="bibs" hidden></div>
 <aside id="bib" hidden role="dialog" aria-label="Biblioteca"><div class="bibh"><span>Biblioteca<small id="bibn"></small></span><button id="bibc" class="bibx" aria-label="Cerrar">✕</button></div><div class="bibr"><input id="bibf" type="search" placeholder="Buscar biblioteca" autocomplete="off" aria-label="Buscar en la biblioteca"><button id="bibk" class="bibx" aria-label="Más opciones">⋮</button><div id="bibm" hidden><button data-a="im">Importar imágenes o ZIP</button><button data-a="ex">Exportar (marcados o todo)</button><button data-a="all">Marcar todo</button><button data-a="none">Quitar marcas</button><button data-a="del">Eliminar marcados</button></div></div><div id="bibg"></div><div id="bibb"></div></aside>
-<div id="sbar" hidden><button id="sb-lb" title="Texto sobre la línea o flecha" hidden>🏷 Etiqueta</button><button id="sb-grp" title="Combinar o separar lo seleccionado" hidden></button><button id="sb-bib" title="Añadir lo seleccionado a la biblioteca"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4"/><rect x="9" y="6.5" width="6.5" height="3" rx=".6"/></svg>Biblioteca</button><button id="sb-copy" title="Copiar">⎘ Copiar</button><button id="sb-dup" title="Duplicar">⧉ Duplicar</button><button id="sb-cut" title="Cortar">✂ Cortar</button><button id="sb-paste" title="Pegar">📋 Pegar</button><button id="sb-crop">▣ Recortar</button><button id="sb-bg" title="Quitar el fondo de la imagen">✨ Quitar fondo</button><button id="sb-mg" title="Mejorar calidad y borrar texto o números">🪄 Magia</button><button id="sb-open">↗ Abrir</button><button id="sb-edit">✎ Editar</button><button id="sb-fcol" hidden title="Cambiar color del relleno">🎨 Relleno</button><button id="zbk" title="Enviar al fondo" aria-label="Enviar al fondo"></button><button id="zbw" title="Enviar atrás" aria-label="Enviar atrás"></button><button id="zfw" title="Traer adelante" aria-label="Traer adelante"></button><button id="zfr" title="Traer al frente" aria-label="Traer al frente"></button><button id="sb-del" aria-label="Eliminar" title="Eliminar">🗑</button></div>
+<div id="sbar" hidden><button id="sb-sm" title="Disminuir tamaño" aria-label="Disminuir tamaño">A−</button><button id="sb-big" title="Aumentar tamaño" aria-label="Aumentar tamaño">A+</button><button id="sb-eq" title="Poner lo seleccionado al mismo tamaño" hidden>＝ Igualar</button><button id="sb-lb" title="Texto sobre la línea o flecha" hidden>🏷 Etiqueta</button><button id="sb-grp" title="Combinar o separar lo seleccionado" hidden></button><button id="sb-bib" title="Añadir lo seleccionado a la biblioteca"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4"/><rect x="9" y="6.5" width="6.5" height="3" rx=".6"/></svg>Biblioteca</button><button id="sb-copy" title="Copiar">⎘ Copiar</button><button id="sb-dup" title="Duplicar">⧉ Duplicar</button><button id="sb-cut" title="Cortar">✂ Cortar</button><button id="sb-paste" title="Pegar">📋 Pegar</button><button id="sb-crop">▣ Recortar</button><button id="sb-bg" title="Quitar el fondo de la imagen">✨ Quitar fondo</button><button id="sb-mg" title="Mejorar calidad y borrar texto o números">🪄 Magia</button><button id="sb-open">↗ Abrir</button><button id="sb-edit">✎ Editar</button><button id="sb-fcol" hidden title="Cambiar color del relleno">🎨 Relleno</button><button id="zbk" title="Enviar al fondo" aria-label="Enviar al fondo"></button><button id="zbw" title="Enviar atrás" aria-label="Enviar atrás"></button><button id="zfw" title="Traer adelante" aria-label="Traer adelante"></button><button id="zfr" title="Traer al frente" aria-label="Traer al frente"></button><button id="sb-del" aria-label="Eliminar" title="Eliminar">🗑</button></div>
 <div id="crp" hidden>
  <div class="chd"><button id="cx">Cancelar</button><b>Recortar imagen</b><button id="cok">✔ Listo</button></div>
  <div id="cst"><div id="cbx"><img id="cim" alt="" draggable="false"><div id="crr"><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="e"></i><i data-h="se"></i><i data-h="s"></i><i data-h="sw"></i><i data-h="w"></i></div></div></div>
@@ -2007,7 +2007,7 @@ function updSbar(){const b=$('sbar');if(!b)return;
  const on=!CR&&!BG&&!MG&&(tool==='select'||tool==='lasso')&&sel.length&&!selG;
  if(!on){if(!b.hidden){b.hidden=true;sbK=''}return}
  const o=sel.length===1?sel[0]:null,kind=o&&o.img?(o.lk?'lk':o.txt?'tx':o.fill?'fl':'im'):'m',hf=sel.some(q=>q.fill&&!q.txt),gs=sel.length<2?'':oneGrp()?'U':'G',cl=!!o&&isConn(o),k=kind+(clip.length?1:0)+(hf?'F':'')+gs+(cl?'L':'');
- if(sbK!==k||b.hidden){sbK=k;$('sb-lb').hidden=!cl;$('sb-grp').hidden=!gs;$('sb-grp').textContent=gs==='U'?'⊟ Separar':'⊞ Combinar';$('sb-fcol').hidden=!hf;$('sb-crop').hidden=kind!=='im';$('sb-bg').hidden=kind!=='im';$('sb-mg').hidden=kind!=='im';$('sb-open').hidden=kind!=='lk';$('sb-edit').hidden=!(kind==='lk'||kind==='tx');$('sb-paste').hidden=!clip.length;b.hidden=false;sbW=b.offsetWidth;sbH=b.offsetHeight;sbXY=''}
+ if(sbK!==k||b.hidden){sbK=k;$('sb-lb').hidden=!cl;$('sb-eq').hidden=!gs;$('sb-grp').hidden=!gs;$('sb-grp').textContent=gs==='U'?'⊟ Separar':'⊞ Combinar';$('sb-fcol').hidden=!hf;$('sb-crop').hidden=kind!=='im';$('sb-bg').hidden=kind!=='im';$('sb-mg').hidden=kind!=='im';$('sb-open').hidden=kind!=='lk';$('sb-edit').hidden=!(kind==='lk'||kind==='tx');$('sb-paste').hidden=!clip.length;b.hidden=false;sbW=b.offsetWidth;sbH=b.offsetHeight;sbXY=''}
  const h=handles(),minY=tbTop()+6;let x=Math.max(8,Math.min(innerWidth-sbW-8,h.rot[0]-sbW/2)),y=h.rot[1]-sbH-14;
  if(y<minY)y=Math.max(minY,Math.min(innerHeight-sbH-8,h.se[1]+16));
  const t='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';if(t!==sbXY){sbXY=t;b.style.transform=t}}
@@ -2867,6 +2867,32 @@ function expandG(L){const ids=new Set(L.map(s=>s.grp).filter(Boolean));if(!ids.s
 const oneGrp=()=>sel.length>1&&!!sel[0].grp&&sel.every(s=>s.grp===sel[0].grp);
 function toggleGroup(){if(sel.length<2){toast('Selecciona dos o más cosas');return}const un=oneGrp(),id='g'+newBid();prep();for(const s of sel)if(un)delete s.grp;else s.grp=id;draw();save();toast(un?'Separados':'Combinados: ahora se mueven como una sola cosa')}
 $('sb-grp').onclick=toggleGroup;
+
+/* ===== Tamaño de lo seleccionado: A−, A+ e Igualar ===== */
+function zoomItem(s,ax,ay,k){const fn=(x,y)=>[ax+(x-ax)*k,ay+(y-ay)*k],o=s.p,p=new Array(o.length);for(let j=0;j<o.length;j+=2){const q=fn(o[j],o[j+1]);p[j]=q[0];p[j+1]=q[1]}s.p=p;
+ if(typeof s.w==='number')s.w*=k;if(s.cn){const c=s.cn,t=q=>fn(q[0],q[1]);s.cn={...c,a:t(c.a),b:t(c.b),c:c.c?t(c.c):null,w:c.w*k,hm:c.hm*k}}
+ if(s.lb){s.lb={...s.lb,s:s.lb.s*k};if(s.lb.at)s.lb.at=fn(s.lb.at[0],s.lb.at[1])}
+ if(s.er){const e=s.er.slice();for(let j=0;j<e.length;j+=3){const q=fn(e[j],e[j+1]);e[j]=q[0];e[j+1]=q[1];e[j+2]*=k}s.er=e}}
+function zoomUnit(u,k){const b=bbox(u),ay=(b.y0+b.y1)/2;for(const s of u)zoomItem(s,b.x0,ay,k)}
+function resizeSel(k){if(!sel.length)return;sel=expandG(sel);prep();
+ if(sel.every(s=>s.txt))for(const s of sel)zoomUnit([s],k);else zoomUnit(sel,k);
+ relink();draw();save()}
+/* unidades a igualar: cada texto o imagen, cada grupo, y los trazos sueltos que se tocan (una palabra o renglón) */
+function sizeUnits(L){const out=[],grp=new Map(),loose=[];
+ for(const s of L){if(s.img)out.push([s]);else if(s.grp){let u=grp.get(s.grp);if(!u){u=[];grp.set(s.grp,u);out.push(u)}u.push(s)}else loose.push(s)}
+ if(!loose.length)return out;
+ const B=loose.map(s=>bb(s)),hs=B.map(b=>b.y1-b.y0).sort((a,b)=>a-b),g=Math.max(hs[hs.length>>1],8/view.z)*.6,par=loose.map((_,i)=>i),find=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i};
+ const ord=par.slice().sort((i,j)=>B[i].x0-B[j].x0);
+ for(let a=0;a<ord.length;a++){const i=ord[a];for(let c=a+1;c<ord.length;c++){const j=ord[c];if(B[j].x0>B[i].x1+g)break;if(B[j].y0<=B[i].y1+g*.25&&B[i].y0<=B[j].y1+g*.25)par[find(j)]=find(i)}}
+ const m=new Map();loose.forEach((s,i)=>{const r=find(i);let u=m.get(r);if(!u){u=[];m.set(r,u);out.push(u)}u.push(s)});return out}
+function equalSel(){if(sel.length<2)return;sel=expandG(sel);const texts=sel.filter(s=>s.txt),byText=texts.length>1;
+ if(!byText&&sizeUnits(sel).length<2){toast('Selecciona dos o más textos o palabras separadas');return}
+ prep();const U=byText?sel.filter(s=>s.txt).map(s=>[s]):sizeUnits(sel);
+ const size=u=>{if(byText){const s=u[0],p=s.p;return Math.hypot(p[6]-p[0],p[7]-p[1])/(s.ch||s.ih/2)}const b=bbox(u);return b.y1-b.y0};
+ const v=U.map(size),o=v.slice().sort((a,b)=>a-b),n=o.length,med=n%2?o[n>>1]:(o[n/2-1]+o[n/2])/2;
+ U.forEach((u,i)=>{if(v[i]>0)zoomUnit(u,med/v[i])});
+ relink();draw();save();toast('Quedaron del mismo tamaño')}
+$('sb-sm').onclick=()=>resizeSel(1/1.15);$('sb-big').onclick=()=>resizeSel(1.15);$('sb-eq').onclick=equalSel;
 
 /* ===== Cambiar de forma arrastrando los tiradores ===== */
 {const _sd=selDown;selDown=function(e){if(sel.length===1&&isSk(sel[0])){const H=skH(sel[0]);let k=null,d=22;for(const n in H){const l=Math.hypot(e.clientX-H[n][0],e.clientY-H[n][1]);if(l<d){d=l;k=n}}
