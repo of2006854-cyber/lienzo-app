@@ -128,11 +128,18 @@ select{font:inherit;color:var(--ui-t);background:var(--ui);border:1px solid var(
 #drw .it .fl .fch svg{width:16px;height:16px;color:#bdbdbd}
 .fnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fct{color:#9a9a9a;font-size:13px;padding-right:4px}
-#sbar{position:fixed;left:0;top:0;z-index:8;display:flex;gap:2px;padding:4px;max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:auto;scrollbar-width:none;background:var(--ui);border:1px solid var(--line);will-change:transform;}
-#sbar button{flex:0 0 auto;min-height:40px;min-width:40px;padding:6px 8px;font-size:14px;white-space:nowrap}
-#sbar:not(.more) .sb2{display:none}
-#sbar.more{flex-wrap:wrap;width:min(340px,calc(100vw - 16px))}
-#sbar .sbbr{flex:0 0 100%;height:0;border-top:1px solid var(--line);margin:2px 0}
+#sbar{position:fixed;left:0;top:0;z-index:8;display:flex;flex-direction:column;gap:4px;padding:6px;max-width:calc(100vw - 16px);box-sizing:border-box;overflow-y:auto;scrollbar-width:none;background:var(--ui);color:var(--ui-t);border:1px solid var(--line);will-change:transform;--sb-h:56px;--sb-f:10.5px;--sb-i:21px}
+#sbar.tab{--sb-h:68px;--sb-f:12.5px;--sb-i:26px;padding:8px}
+#sbar #sb-head{font:700 var(--sb-f) system-ui,sans-serif;opacity:.6;padding:2px 6px 0;text-align:left;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+#sbar .sbg{display:grid;gap:2px}
+#sbar .sbs{border-top:1px solid rgba(128,128,128,.28);padding-top:5px}
+#sbar .sbs>small{display:block;font:600 var(--sb-f) system-ui,sans-serif;opacity:.55;padding:0 6px 2px;text-align:left}
+#sbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;height:auto;min-height:var(--sb-h);margin:0;padding:4px 1px;border:0;border-radius:12px;font:500 var(--sb-f)/1.15 system-ui,sans-serif;white-space:normal;text-align:center}
+#sbar button[hidden]{display:none}
+#sbar button .sbi{display:flex;align-items:center;justify-content:center;height:var(--sb-i);font:700 calc(var(--sb-i)*.78)/1 system-ui,sans-serif}
+#sbar button .sbi svg{width:var(--sb-i);height:var(--sb-i)}
+#sbar #sb-del{color:#ff6b6b}
+#sbar #sb-more[aria-expanded="true"]{background:rgba(128,128,128,.25)}
 #crp{position:fixed;left:0;top:0;right:0;bottom:0;z-index:13;background:#111;color:#f1f1f1;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);touch-action:none;user-select:none;-webkit-user-select:none}
 #crp button{color:inherit;border:1px solid rgba(255,255,255,.25);padding:8px 12px;min-height:40px;}
 #crp button:hover{}
@@ -181,7 +188,6 @@ select{font:inherit;color:var(--ui-t);background:var(--ui);border:1px solid var(
 #bibb .pri{background:var(--acc);color:var(--acc-t);font-weight:600}
 .bit .ck,.bit .ck:hover,.bit .ck:active,.bit .ck[aria-pressed]{background:transparent}
 @media (max-width:340px){#bibb{gap:3px;padding:7px 6px}#bibb button{font-size:11px;padding:7px 1px}}
-#sb-bib{display:inline-flex;align-items:center;gap:6px}
 #dg textarea{resize:vertical;min-height:90px;max-height:40vh}
 button{touch-action:manipulation}
 #ncur{position:sticky;left:0;z-index:2;background:var(--ui);font-size:22px;flex:0 0 auto}
@@ -617,7 +623,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-o
 <button id="bibq" title="Biblioteca" aria-label="Biblioteca"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4"/><rect x="9" y="6.5" width="6.5" height="3" rx=".6"/></svg></button>
 <div id="bibs" hidden></div>
 <aside id="bib" hidden role="dialog" aria-label="Biblioteca"><div class="bibh"><span>Biblioteca<small id="bibn"></small></span><button id="bibc" class="bibx" aria-label="Cerrar">✕</button></div><div class="bibr"><input id="bibf" type="search" placeholder="Buscar biblioteca" autocomplete="off" aria-label="Buscar en la biblioteca"><button id="bibk" class="bibx" aria-label="Más opciones">⋮</button><div id="bibm" hidden><button data-a="im">Importar imágenes o ZIP</button><button data-a="ex">Exportar (marcados o todo)</button><button data-a="all">Marcar todo</button><button data-a="none">Quitar marcas</button><button data-a="del">Eliminar marcados</button></div></div><div id="bibg"></div><div id="bibb"></div></aside>
-<div id="sbar" hidden><button id="sb-sm" title="Disminuir tamaño" aria-label="Disminuir tamaño">A−</button><button id="sb-big" title="Aumentar tamaño" aria-label="Aumentar tamaño">A+</button><button id="sb-eq" title="Poner lo seleccionado al mismo tamaño" hidden>＝ Igualar</button><button id="sb-lb" title="Texto sobre la línea o flecha" hidden>🏷 Etiqueta</button><button id="sb-edit">✎ Editar</button><button id="sb-crop">▣ Recortar</button><button id="sb-open">↗ Abrir</button><button id="sb-dup" title="Duplicar">⧉ Duplicar</button><button id="sb-del" aria-label="Eliminar" title="Eliminar">🗑</button><button id="sb-more" title="Más opciones" aria-label="Más opciones" aria-expanded="false">⋯</button><i class="sb2 sbbr"></i><button class="sb2" id="sb-copy" title="Copiar">⎘ Copiar</button><button class="sb2" id="sb-cut" title="Cortar">✂ Cortar</button><button class="sb2" id="sb-paste" title="Pegar">📋 Pegar</button><i class="sb2 sbbr"></i><button class="sb2" id="sb-grp" title="Combinar o separar lo seleccionado" hidden></button><button class="sb2" id="zfr" title="Traer al frente" aria-label="Traer al frente"></button><button class="sb2" id="zfw" title="Traer adelante" aria-label="Traer adelante"></button><button class="sb2" id="zbw" title="Enviar atrás" aria-label="Enviar atrás"></button><button class="sb2" id="zbk" title="Enviar al fondo" aria-label="Enviar al fondo"></button><i class="sb2 sbbr"></i><button class="sb2" id="sb-bib" title="Añadir lo seleccionado a la biblioteca"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4"/><rect x="9" y="6.5" width="6.5" height="3" rx=".6"/></svg>Biblioteca</button><button class="sb2" id="sb-bg" title="Quitar el fondo de la imagen">✨ Quitar fondo</button><button class="sb2" id="sb-mg" title="Mejorar calidad y borrar texto o números">🪄 Magia</button><button class="sb2" id="sb-fcol" hidden title="Cambiar color del relleno">🎨 Relleno</button></div>
+<div id="sbar" hidden><button id="sb-sm" title="Disminuir tamaño" aria-label="Disminuir tamaño">A−</button><button id="sb-big" title="Aumentar tamaño" aria-label="Aumentar tamaño">A+</button><button id="sb-eq" title="Poner lo seleccionado al mismo tamaño" hidden>＝ Igualar</button><button id="sb-lb" title="Texto sobre la línea o flecha" hidden>🏷 Etiqueta</button><button id="sb-edit">✎ Editar</button><button id="sb-crop">▣ Recortar</button><button id="sb-open">↗ Abrir</button><button id="sb-dup" title="Duplicar">⧉ Duplicar</button><button id="sb-del" aria-label="Eliminar" title="Eliminar">🗑</button><button id="sb-more" title="Más opciones" aria-label="Más opciones" aria-expanded="false">⋯</button><button class="sb2" id="sb-copy" title="Copiar">⎘ Copiar</button><button class="sb2" id="sb-cut" title="Cortar">✂ Cortar</button><button class="sb2" id="sb-paste" title="Pegar">📋 Pegar</button><button class="sb2" id="sb-grp" title="Combinar o separar lo seleccionado" hidden></button><button class="sb2" id="zfr" title="Traer al frente" aria-label="Traer al frente"></button><button class="sb2" id="zfw" title="Traer adelante" aria-label="Traer adelante"></button><button class="sb2" id="zbw" title="Enviar atrás" aria-label="Enviar atrás"></button><button class="sb2" id="zbk" title="Enviar al fondo" aria-label="Enviar al fondo"></button><button class="sb2" id="sb-bib" title="Añadir lo seleccionado a la biblioteca"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4"/><rect x="9" y="6.5" width="6.5" height="3" rx=".6"/></svg>Biblioteca</button><button class="sb2" id="sb-bg" title="Quitar el fondo de la imagen">✨ Quitar fondo</button><button class="sb2" id="sb-mg" title="Mejorar calidad y borrar texto o números">🪄 Magia</button><button class="sb2" id="sb-fcol" hidden title="Cambiar color del relleno">🎨 Relleno</button></div>
 <div id="crp" hidden>
  <div class="chd"><button id="cx">Cancelar</button><b>Recortar imagen</b><button id="cok">✔ Listo</button></div>
  <div id="cst"><div id="cbx"><img id="cim" alt="" draggable="false"><div id="crr"><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="e"></i><i data-h="se"></i><i data-h="s"></i><i data-h="sw"></i><i data-h="w"></i></div></div></div>
@@ -938,10 +944,13 @@ function rsToArr(rs,n){const a=[];for(const r of rs||[])for(let i=0;i<r[0]&&a.le
 function arrToRs(a){const rs=[];for(const q of a){const l=rs[rs.length-1];if(l&&l[1]===q.c&&l[2]===q.h&&l[3]===q.b)l[0]++;else rs.push([1,q.c,q.h,q.b])}return rs.some(r=>r[1]||r[2]||r[3])?rs:null}
 function paintC(s,c){s.c=c;if(s.rs){const rs=arrToRs(rsToArr(s.rs,String(s.tx).length).map(q=>({...q,c:null})));if(rs)s.rs=rs;else delete s.rs}}
 /* pick(tipo,color) da el color con que pintar ('h' resaltado, 't' texto) o null para saltarlo; la fuente ya va puesta en g */
+/* banda del resaltado: lo que ocupan las letras (de la más alta a la que baja), no todo el renglón. g: fuente a 64px y base 'middle' */
+function hlBand(g){const m=g.measureText('HdlbfgjpqyX');return{T:Math.max(0,41-m.actualBoundingBoxAscent-3),B:Math.min(82,41+m.actualBoundingBoxDescent+3)}}
 function txtPaint(g,s,pick){const t=String(s.tx).replace(/\s+$/,''),a=rsToArr(s.rs,t.length),al=g.globalAlpha;g.textBaseline='middle';g.textAlign='left';g.lineJoin='round';
+ const band=hlBand(g);
  for(const pass of['h','t']){let at=0;t.split('\n').forEach((l,i)=>{const y=13+82*i;for(let j=0;j<l.length;){const q=a[at+j];let k=j+1;while(k<l.length&&a[at+k].c===q.c&&a[at+k].h===q.h&&a[at+k].b===q.b)k++;
     const x=13+g.measureText(l.slice(0,j)).width,part=l.slice(j,k);
-    if(pass==='h'){const c=q.h&&pick('h',q.h);if(c){g.globalAlpha=al*(c.a??.35);g.fillStyle=c.c||c;g.fillRect(x,y,g.measureText(l.slice(0,k)).width+13-x,82);g.globalAlpha=al}}
+    if(pass==='h'){const c=q.h&&pick('h',q.h);if(c){g.globalAlpha=al*(c.a??.35);g.fillStyle=c.c||c;g.fillRect(x,y+band.T,g.measureText(l.slice(0,k)).width+13-x,band.B-band.T);g.globalAlpha=al}}
     else{const c=pick('t',q.c||s.c);if(c){g.fillStyle=String(c);g.fillText(part,x,y+41);if(q.b){g.strokeStyle=String(c);g.lineWidth=2.9;g.strokeText(part,x,y+41)}}}
     j=k}at+=l.length+1})}}
 function txtCanvas(s,pick){const F=TFONTS[s.ff||'arial'],c=document.createElement('canvas');c.width=s.iw;c.height=s.ih;const g=c.getContext('2d');g.scale(s.iw/s.cw,s.ih/s.ch);g.font='400 64px '+F.s;txtPaint(g,s,pick);return c}
@@ -2025,11 +2034,39 @@ async function editLink(o){const r=await askLink(o);if(!r)return;sel=[o];prep();
 let sbK='',sbW=0,sbH=0,sbXY='',tbH=0;
 const tbTop=()=>tbH||(tbH=($('tb')||{}).offsetHeight||56);
 function sbMore(v){const b=$('sbar');b.classList.toggle('more',v);$('sb-more').setAttribute('aria-expanded',String(v));sbK=''}
+/* ===== Menú de selección: opciones según lo elegido ===== */
+const sbSvg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const SBI={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',less:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/>',more:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/>',
+ trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/>',crop:'<path d="M7 3v14h14M3 7h14v14"/>',bg:'<path d="M9 4l1.6 4.4L15 10l-4.4 1.6L9 16l-1.6-4.4L3 10l4.4-1.6zM17 14l.9 2.6 2.6.9-2.6.9L17 21l-.9-2.6-2.6-.9 2.6-.9z"/>',
+ mg:'<path d="M4 20 15 9M14 4v3M19 9h-3M18.5 4.5 17 6M19.5 14v3M9 4.5v2"/>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V5a1 1 0 0 1 1-1h10v1"/>',
+ cut:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 8l12 10M8 16 20 6"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6"/>',grp:'<rect x="3" y="3" width="11" height="11" rx="1.5"/><rect x="10" y="10" width="11" height="11" rx="1.5"/>',
+ ungrp:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',eq:'<path d="M5 9h14M5 15h14"/>',fill:'<path d="m5 11 7-7 7 7-7 7zM5 11h14M20 16s1.5 2 1.5 3a1.5 1.5 0 0 1-3 0c0-1 1.5-3 1.5-3"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><path d="M8 8h.01" stroke-width="3"/>'};
+const sbKeep={};
+function sbTile(id,icon,label){const e=$(id);let ic=icon;if(ic===''){if(sbKeep[id]===undefined)sbKeep[id]=(e.querySelector('svg')||{}).outerHTML||'';ic=sbKeep[id]}else if(SBI[ic])ic=sbSvg(SBI[ic]);
+ e.innerHTML='<span class="sbi">'+ic+'</span><span>'+label+'</span>';e.title=label;e.setAttribute('aria-label',label);return e}
+function sbLayout(b,kind,o,gs,cl,hf){const n=sel.length,txts=n>1&&sel.every(q=>q.txt),text=kind==='tx'||txts,tab=Math.min(innerWidth,innerHeight)>=600,open=b.classList.contains('more');b.classList.toggle('tab',tab);
+ const T={'sb-sm':[text?'A−':'less',text?'Menor':'Reducir'],'sb-big':[text?'A+':'more',text?'Mayor':'Agrandar'],'sb-eq':['eq','Igualar'],'sb-lb':['tag','Etiqueta'],'sb-edit':['edit','Editar'],'sb-crop':['crop','Recortar'],'sb-bg':['bg','Quitar fondo'],'sb-mg':['mg','Magia'],'sb-open':['open','Abrir'],
+  'sb-dup':['','Duplicar'],'sb-del':['trash','Eliminar'],'sb-more':['dots',open?'Menos':'Más'],'sb-copy':['copy','Copiar'],'sb-cut':['cut','Cortar'],'sb-paste':['paste','Pegar'],'sb-grp':[gs==='U'?'ungrp':'grp',gs==='U'?'Separar':'Combinar'],'sb-fcol':['fill','Relleno'],
+  zfr:['','Al frente'],zfw:['','Subir'],zbw:['','Bajar'],zbk:['','Al fondo'],'sb-bib':['','Biblioteca']};
+ const main=(n>1?[gs==='U'?'sb-grp':'sb-eq','sb-sm','sb-big']:kind==='tx'?['sb-edit','sb-sm','sb-big']:kind==='im'?['sb-crop','sb-bg','sb-mg']:kind==='lk'?['sb-open','sb-edit']:kind==='fl'?['sb-fcol','sb-sm','sb-big']:[...(cl?['sb-lb']:[]),'sb-sm','sb-big']).concat('sb-dup','sb-del','sb-more');
+ const secs=[['Tamaño',['sb-sm','sb-big']],['Portapapeles',['sb-copy','sb-cut',...(clip.length?['sb-paste']:[])]],['Varios',n>1?['sb-grp','sb-eq']:[]],['Color',hf?['sb-fcol']:[]],['Orden',['zfr','zfw','zbw','zbk']],['Guardar',['sb-bib']]];
+ const el={};for(const id in T)el[id]=sbTile(id,T[id][0],T[id][1]);
+ const head=document.createElement('div');head.id='sb-head';
+ head.textContent=n>1?n+(txts?' textos':' elementos'):kind==='tx'?'Texto':kind==='im'?'Imagen':kind==='lk'?(o.aid?'Audio':o.hid?'Archivo':'Enlace'):kind==='fl'?'Relleno':cl?'Línea o flecha':'Dibujo';
+ const cols=main.length,grid=ids=>{const g=document.createElement('div');g.className='sbg';g.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';for(const id of ids){el[id].hidden=false;g.appendChild(el[id])}return g};
+ for(const id in el){el[id].hidden=true;el[id].classList.remove('sb2')}
+ const kids=[head,grid(main)],used=new Set(main);
+ if(open)for(const[t,ids]of secs){const L=ids.filter(id=>!used.has(id));if(!L.length)continue;const d=document.createElement('div');d.className='sbs';const h=document.createElement('small');h.textContent=t;d.append(h,grid(L));kids.push(d)}
+ /* los botones que no van se guardan ocultos para no perderlos */
+ const rest=document.createElement('div');rest.hidden=true;for(const id in el)if(el[id].hidden)rest.appendChild(el[id]);kids.push(rest);
+ b.replaceChildren(...kids);
+ b.style.width=Math.min(innerWidth-16,cols*(tab?78:58)+(tab?18:14))+'px';b.style.maxHeight=Math.max(160,innerHeight-tbTop()-14)+'px'}
 function updSbar(){const b=$('sbar');if(!b)return;
  const on=!CR&&!BG&&!MG&&(tool==='select'||tool==='lasso')&&sel.length&&!selG;
  if(!on){if(!b.hidden){b.hidden=true;sbK='';sbMore(false)}return}
  const o=sel.length===1?sel[0]:null,kind=o&&o.img?(o.lk?'lk':o.txt?'tx':o.fill?'fl':'im'):'m',hf=sel.some(q=>q.fill&&!q.txt),gs=sel.length<2?'':oneGrp()?'U':'G',cl=!!o&&isConn(o),k=kind+(clip.length?1:0)+(hf?'F':'')+gs+(cl?'L':'');
- if(sbK!==k||b.hidden){sbK=k;$('sb-lb').hidden=!cl;$('sb-eq').hidden=!gs;$('sb-grp').hidden=!gs;$('sb-grp').textContent=gs==='U'?'⊟ Separar':'⊞ Combinar';$('sb-fcol').hidden=!hf;$('sb-crop').hidden=kind!=='im';$('sb-bg').hidden=kind!=='im';$('sb-mg').hidden=kind!=='im';$('sb-open').hidden=kind!=='lk';$('sb-edit').hidden=!(kind==='lk'||kind==='tx');$('sb-paste').hidden=!clip.length;b.hidden=false;sbW=b.offsetWidth;sbH=b.offsetHeight;sbXY=''}
+ const kk=k+(o&&o.txt?'':sel.length>1&&sel.every(q=>q.txt)?'T':'')+sel.length+'|'+innerWidth+'x'+innerHeight;
+ if(sbK!==kk||b.hidden){sbK=kk;b.hidden=false;sbLayout(b,kind,o,gs,cl,hf);sbW=b.offsetWidth;sbH=b.offsetHeight;sbXY=''}
  const h=handles(),minY=tbTop()+6;let x=Math.max(8,Math.min(innerWidth-sbW-8,h.rot[0]-sbW/2)),y=h.rot[1]-sbH-14;
  if(y<minY)y=Math.max(minY,Math.min(innerHeight-sbH-8,h.se[1]+16));
  const t='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';if(t!==sbXY){sbXY=t;b.style.transform=t}}
@@ -2740,8 +2777,9 @@ function teSetF(k){if(!TE)return;TE.ff=k;txFont=k;try{localStorage.setItem('lien
 function teSetS(v){if(!TE||txRel)return;TE.fw=teSetFix(v/view.z/64,v).fw;txSz=v;TE.lfs=-1;teStyle();teRefBar();setTimeout(teReveal,30)}
 /* capa que muestra colores, resaltado y negrita debajo de la caja de escritura (la negrita va por contorno: no cambia anchos) */
 function teMirror(){const T=TE;if(!T)return;const m=T.m,v=T.el.value;m.textContent='';
+ const g=document.createElement('canvas').getContext('2d');g.font='400 64px '+TFONTS[T.ff].s;g.textBaseline='middle';const band=hlBand(g);g.textBaseline='alphabetic';const fm=g.measureText('x'),top=(82-fm.fontBoundingBoxAscent-fm.fontBoundingBoxDescent)/2,em=u=>(u/64)+'em';
  for(let i=0;i<v.length;){const q=T.a[i];let k=i+1;while(k<v.length&&T.a[k].c===q.c&&T.a[k].h===q.h&&T.a[k].b===q.b)k++;
-  const x=document.createElement('span'),c=col(q.c||T.c);x.textContent=v.slice(i,k);x.style.color=c;if(q.b)x.style.webkitTextStroke='0.045em '+c;if(q.h)x.style.background='color-mix(in srgb,'+col(q.h)+' 35%,transparent)';m.appendChild(x);i=k}
+  const x=document.createElement('span'),c=col(q.c||T.c);x.textContent=v.slice(i,k);x.style.color=c;if(q.b)x.style.webkitTextStroke='0.045em '+c;if(q.h){const h='color-mix(in srgb,'+col(q.h)+' 35%,transparent)';x.style.padding='.5em 0';x.style.background='linear-gradient('+h+','+h+') no-repeat 0 '+em(band.T-top+32)+' / 100% '+em(band.B-band.T)}m.appendChild(x);i=k}
  m.appendChild(document.createTextNode('\u200b'))}
 /* al escribir o borrar, los estilos siguen a sus letras */
 function teSync(){const T=TE,v=T.el.value,o=T.v;if(v===o)return;let p=0,q=0;const max=Math.min(v.length,o.length),end=T.el.selectionEnd;
