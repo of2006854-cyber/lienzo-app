@@ -2126,8 +2126,8 @@ function sbLayout(b,kind,o,gs,cl,hf){cxClose();const n=sel.length,text=sel.every
   row('ol','Numeración',()=>cxList(1))}
  line();row('link','Hipervínculo…',cxLink);if(o&&o.url&&!o.lk)row('open','Abrir enlace',()=>openLink(o.url));
  const extra=[];if(o&&o.lk)extra.push(['open','Abrir','sb-open']);if(o&&(o.lk||o.txt))extra.push(['edit',o.lk?'Editar enlace':'Editar texto','sb-edit']);
- if(n>1)extra.push([gs==='U'?'ungrp':'grp',gs==='U'?'Separar':'Combinar','sb-grp']);if(n>1&&gs!=='U')extra.push(['eq','Igualar tamaño','sb-eq']);if(cl)extra.push(['tag','Etiqueta','sb-lb']);if(hf)extra.push(['fill','Relleno','sb-fcol']);
- if(!text&&!img&&!(o&&o.lk))extra.push(['more','Agrandar','sb-big'],['less','Reducir','sb-sm']);
+ if(n>1)extra.push([gs==='U'?'ungrp':'grp',gs==='U'?'Separar':'Combinar','sb-grp']);if(cl)extra.push(['tag','Etiqueta','sb-lb']);if(hf&&n<2)extra.push(['fill','Relleno','sb-fcol']);
+ if(n<2&&!text&&!img&&!(o&&o.lk))extra.push(['more','Agrandar','sb-big'],['less','Reducir','sb-sm']);
  for(const[i,l,id]of extra)row(i,l,run(id));
  b.replaceChildren(...(text?[cxBarTxt()]:[]),...list);
  b.style.width=(Math.min(innerWidth,innerHeight)>=600?216:184)+'px';b.style.maxHeight=Math.max(160,innerHeight-tbTop()-14)+'px'}
