@@ -2734,13 +2734,27 @@ for(const k in TFONTS)teFB[k]=teBtn(TFONTS[k].n,()=>teSetF(k),TFONTS[k].s);
 const teBB=teBtn('N',()=>teBold());teBB.style.cssText+=';font-weight:900;min-width:40px;font-size:16px';teBB.title='Negrita';teBB.setAttribute('aria-label','Negrita');
 const teHB=teBtn('🖍 Resaltar',()=>teHiToggle());
 const teHX=teBtn('✕ Quitar',()=>teApply(q=>({c:q.c||null,h:null,b:q.b?1:0})));teHX.title='Quitar resaltado';
-{const br=document.createElement('i');br.style.cssText='flex:0 0 100%;height:0';teBar.appendChild(br)}
+const teBr=document.createElement('i');teBr.style.cssText='flex:0 0 100%;height:0';teBar.appendChild(teBr);
 const teRB=teBtn('Relativo',()=>teRelToggle()),teZB=teBtn('Tamaño',()=>teSizes(teZL.hidden));
 teBtn('✓ Listo',()=>teCommit()).style.marginLeft='auto';
 const teZL=document.createElement('div');teZL.hidden=true;teZL.style.cssText='position:absolute;top:calc(100% + 4px);left:8px;width:130px;overflow-y:auto;padding:4px;border-radius:12px;background:var(--ui);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;flex-direction:column;gap:2px';teBar.appendChild(teZL);
 const teZI={};for(const v of TE_SIZES){const b=teBtn(String(v),()=>{teSetS(v);teSizes(false)});b.style.border='0';teZL.appendChild(b);teZI[v]=b}
 document.body.appendChild(teBar);
-function teSizes(open){teZL.hidden=!open;teZL.style.display=open?'flex':'none';if(!open)return;const vh=window.visualViewport?visualViewport.height:innerHeight,r=teBar.getBoundingClientRect();teZL.style.maxHeight=Math.max(120,vh-r.bottom-12)+'px';const cur=teZI[teSize()];teZL.scrollTop=cur?cur.offsetTop-40:0}
+/* barra de texto: centrada y del ancho de su contenido; una fila si cabe (tablet, horizontal), dos si no (celular) */
+function teBarLayout(){const tab=Math.min(screen.width,screen.height)>=600;
+ for(const b of teBar.querySelectorAll(':scope>button')){b.style.minHeight=tab?'44px':'36px';b.style.minWidth=tab?'46px':'36px';b.style.padding=tab?'0 16px':'0 10px';b.style.fontSize=b===teBB?(tab?'18px':'16px'):(tab?'15px':'13px')}
+ Object.assign(teBar.style,{left:'50%',right:'auto',transform:'translateX(-50%)',width:'max-content',gap:tab?'8px':'6px',padding:tab?'8px':'6px',borderRadius:'16px',flexWrap:'nowrap',maxWidth:'none'});
+ teBr.style.display='none';if(teBar.offsetWidth<=innerWidth-16)return;
+ teBr.style.display='';teBar.style.flexWrap='wrap';teBar.style.maxWidth='calc(100vw - 16px)'}
+/* paleta de colores abierta mientras se escribe: debajo de la barra, nunca encima; si no hay sitio, la barra se aparta */
+function tePlacePop(){const pop=$('pop');if(!TE||!pop||pop.hidden)return;teBar.style.visibility='';
+ const vh=window.visualViewport?visualViewport.height:innerHeight,r=teBar.getBoundingClientRect();let top=r.bottom+8,room=vh-top-8;
+ if(room<220){teBar.style.visibility='hidden';top=tbTop()+6;room=vh-top-8}
+ pop.style.boxSizing='border-box';pop.style.zIndex='43';pop.style.top=top+'px';pop.style.maxHeight=Math.max(120,Math.min(640,room))+'px'}
+{const _op=openPop,_cp=closePop;openPop=function(k,btn){_op(k,btn);tePlacePop()};closePop=function(){_cp();teBar.style.visibility='';const p=$('pop');if(p)p.style.zIndex=p.style.boxSizing=''}}
+addEventListener('resize',()=>{if(TE){teBarLayout();tePlacePop()}});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(TE)tePlacePop()});
+function teSizes(open){teZL.hidden=!open;teZL.style.display=open?'flex':'none';if(!open)return;closePop();teZL.style.left=teZB.offsetLeft+'px';const vh=window.visualViewport?visualViewport.height:innerHeight,r=teBar.getBoundingClientRect();teZL.style.maxHeight=Math.max(120,vh-r.bottom-12)+'px';const cur=teZI[teSize()];teZL.scrollTop=cur?cur.offsetTop-40:0}
 /* Modo fijo: se guarda por nota el tamaño real en el lienzo del número elegido; no cambia con el zoom */
 const TE_FIX=new Map();
 const teFKey=()=>'lienzo-txfix:'+((typeof lib==='object'&&lib&&lib.cur)||'');
@@ -2756,7 +2770,7 @@ function teCur(){const[i,j]=teRange(),T=TE;if(j>i){const L=T.a.slice(i,j);return
 function teRefBar(){if(!TE)return;const T=TE,q=teCur();for(const k in teFB)teOn(teFB[k],k===T.ff);
  teOn(teBB,q.b);teOn(teHB,T.hlOn);teHB.style.boxShadow='inset 0 -4px 0 '+col(txHl);teBB.hidden=teHB.hidden=!!T.lbl;teHX.hidden=!T.hlOn;
  teOn(teRB,txRel);teRB.textContent=(txRel?'● ':'○ ')+'Relativo';
- teZB.disabled=txRel;teZB.style.opacity=txRel?'.4':'1';teZB.textContent=txRel?'Tamaño: auto':'Tamaño: '+teSize()+' ▾';const s=teSize();for(const v in teZI)teOn(teZI[v],+v===s)}
+ teZB.disabled=txRel;teZB.style.opacity=txRel?'.4':'1';teZB.textContent=txRel?'Tamaño: auto':'Tamaño: '+teSize()+' ▾';const s=teSize();for(const v in teZI)teOn(teZI[v],+v===s);teBarLayout()}
 function teApply(fn){const[i,j]=teRange(),T=TE;if(j>i){for(let k=i;k<j;k++)T.a[k]=fn({...T.a[k]})}else{T.pend=fn({...teCur()});T.pendAt=i}teMirror();teRefBar()}
 function teBold(){if(!TE)return;const v=teCur().b?0:1;teApply(q=>({c:q.c||null,h:q.h||null,b:v}))}
 function teColor(c){const T=TE;if(!T)return;T.barDown=0;closePop();const[i,j]=teRange(),n=T.el.value.length;
@@ -2796,7 +2810,7 @@ function teStyle(){const T=TE;if(!T)return;const e=T.el,fs=T.fw*64*view.z,F=TFON
  e.style.left=sx+'px';e.style.top=sy+'px';e.style.transform=T.center?'translate(-50%,-50%)':T.ang?'rotate('+T.ang+'rad)':'';e.style.color=col(T.c);teBar.style.top=(tbTop()+8)+'px';
  const m=T.m;for(const k of['font','lineHeight','padding','left','top','width','height','transform','textAlign'])if(m.style[k]!==e.style[k])m.style[k]=e.style[k]}
 function teLoop(){if(!TE)return;teStyle();teRaf=requestAnimationFrame(teLoop)}
-function teReveal(){if(!TE)return;const vh=window.visualViewport?visualViewport.height:innerHeight,r=TE.el.getBoundingClientRect(),lim=vh-28,top0=tbTop()+64;let d=0;if(r.bottom>lim)d=r.bottom-lim;if(r.top-d<top0)d=Math.min(d,r.top-top0);if(d>1){view.y-=d;TE.shifted=1;draw()}}
+function teReveal(){if(!TE)return;const vh=window.visualViewport?visualViewport.height:innerHeight,r=TE.el.getBoundingClientRect(),lim=vh-28,top0=Math.max(tbTop()+64,teBar.getBoundingClientRect().bottom+10);let d=0;if(r.bottom>lim)d=r.bottom-lim;if(r.top-d<top0)d=Math.min(d,r.top-top0);if(d>1){view.y-=d;TE.shifted=1;draw()}}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(teReveal,60));
 function teOpen(o,sx,sy){
  let prevEl=null;if(TE){prevEl=TE.el;teCommit(true)}
@@ -2814,7 +2828,7 @@ function teOpen(o,sx,sy){
  e.focus({preventScroll:true});try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}if(prevEl){prevEl.previousSibling&&prevEl.previousSibling.className==='te-m'&&prevEl.previousSibling.remove();prevEl.remove()}
  cancelAnimationFrame(teRaf);teRaf=requestAnimationFrame(teLoop);
  setTimeout(teReveal,320);setTimeout(teReveal,750)}
-function teCommit(keepEl){const T=TE;if(!T)return;TE=null;cancelAnimationFrame(teRaf);if(!keepEl){kbHold=Date.now()+700;if(T.vy0!=null&&T.shifted){const y0=T.vy0,y1=view.y,t0=performance.now(),st=n=>{const k=Math.min(1,(n-t0)/220),e=1-Math.pow(1-k,3);view.y=y1+(y0-y1)*e;draw();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}const txt=T.el.value.replace(/\s+$/,''),empty=!txt.trim();if(!keepEl){T.m.remove();T.el.remove();teBar.style.display='none';teSizes(false)}
+function teCommit(keepEl){const T=TE;if(!T)return;TE=null;cancelAnimationFrame(teRaf);if(!keepEl){kbHold=Date.now()+700;if(T.vy0!=null&&T.shifted){const y0=T.vy0,y1=view.y,t0=performance.now(),st=n=>{const k=Math.min(1,(n-t0)/220),e=1-Math.pow(1-k,3);view.y=y1+(y0-y1)*e;draw();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}const txt=T.el.value.replace(/\s+$/,''),empty=!txt.trim();if(!keepEl){T.m.remove();T.el.remove();teBar.style.display='none';teBar.style.visibility='';teSizes(false);closePop()}
  {const a=T.a.slice(0,txt.length),c=a.length&&a[0].c;if(c&&a.every(q=>q.c===c)){T.c=c;for(const q of a)q.c=null}T.rs=arrToRs(a)}
  if(T.o)strokes=T.orig;
  if(T.lbl){lbApply(T,txt,empty);return}
