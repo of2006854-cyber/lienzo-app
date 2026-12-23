@@ -2308,7 +2308,7 @@ function askTextBox(val,withSize){return mkDlg(withSize?'Agregar texto':'Editar 
   for(const[n,v]of TSZ){const x=mkBtn(n,()=>{cs=v;txSz=v;bs.forEach(([vv,xx])=>xx.setAttribute('aria-pressed',String(vv===v)))});x.setAttribute('aria-pressed',String(v===cs));bs.push([v,x]);r.appendChild(x)}b.append(h,r)}
  const r2=document.createElement('div');r2.className='row';const ok=mkBtn('Aceptar',()=>done({t:t.value,sz:cs}));r2.append(ok,mkBtn('Cancelar',()=>done(null)));b.appendChild(r2);
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))ok.click()};setTimeout(()=>{t.focus();t.setSelectionRange(t.value.length,t.value.length)},60)})}
-function putText(txt,sz,x,y){if(!txt||!txt.trim())return;const k=mkTextImg(txt.replace(/\s+$/,'')),f=sz/view.z/k.FS,ww=k.cw*f,hh=k.ch*f;
+function putText(txt,sz,x,y){if(!txt||!txt.trim())return;const k=mkTextImg(txt.replace(/\s+$/,'')),f=txRel?sz/view.z/k.FS:teFix().fw,ww=k.cw*f,hh=k.ch*f;
  if(x==null){[x,y]=tw(W/2,(H+tbTop())/2);x-=ww/2}
  const x0=x,y0=y-hh/2,o={img:1,fill:1,txt:1,tx:txt,ff:txFont,id:newImgId(),src:k.src,iw:k.iw,ih:k.ih,cw:k.cw,ch:k.ch,c:color,w:0,p:[x0,y0,x0+ww,y0,x0+ww,y0+hh,x0,y0+hh]};
  pushU();strokes.push(o);sel=[o];setTool('select');draw();save()}
@@ -2704,11 +2704,13 @@ const teZL=document.createElement('div');teZL.hidden=true;teZL.style.cssText='po
 const teZI={};for(const v of TE_SIZES){const b=teBtn(String(v),()=>{teSetS(v);teSizes(false)});b.style.border='0';teZL.appendChild(b);teZI[v]=b}
 document.body.appendChild(teBar);
 function teSizes(open){teZL.hidden=!open;teZL.style.display=open?'flex':'none';if(!open)return;const vh=window.visualViewport?visualViewport.height:innerHeight,r=teBar.getBoundingClientRect();teZL.style.maxHeight=Math.max(120,vh-r.bottom-12)+'px';const cur=teZI[teSize()];teZL.scrollTop=cur?cur.offsetTop-40:0}
-/* zoom de referencia del modo fijo, guardado por nota (igual idea que el lápiz) */
-const teZKey=()=>'lienzo-txrelz:'+((typeof lib==='object'&&lib&&lib.cur)||'');
-function teRefZ(){let z=0;try{z=+localStorage.getItem(teZKey())}catch(e){}if(!(z>0)){z=view.z;try{localStorage.setItem(teZKey(),z)}catch(e){}}return z}
-const teNewFw=()=>txRel?28/view.z/64:txSz/teRefZ()/64;
-const teSize=()=>Math.round(TE.fw*64*(txRel?view.z:teRefZ()));
+/* Modo fijo: se guarda por nota el tamaño real en el lienzo del número elegido; no cambia con el zoom */
+const TE_FIX=new Map();
+const teFKey=()=>'lienzo-txfix:'+((typeof lib==='object'&&lib&&lib.cur)||'');
+function teSetFix(fw,n){const k=teFKey(),v={fw,n};TE_FIX.set(k,v);try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}return v}
+function teFix(){const k=teFKey();let v=TE_FIX.get(k);if(!v){try{v=JSON.parse(localStorage.getItem(k))}catch(e){}if(v&&v.fw>0&&v.n>0)TE_FIX.set(k,v);else v=teSetFix(txSz/view.z/64,txSz)}return v}
+const teNewFw=()=>txRel?28/view.z/64:teFix().fw;
+const teSize=()=>{if(txRel)return Math.round(TE.fw*64*view.z);const f=teFix();return Math.round(TE.fw/f.fw*f.n)};
 function teOn(b,on){b.style.background=on?'var(--acc)':'transparent';b.style.color=on?'var(--acc-t)':'inherit';b.setAttribute('aria-pressed',String(!!on))}
 const teRange=()=>[TE.el.selectionStart,TE.el.selectionEnd];
 /* estilo que se ve en la selección o donde está el cursor */
@@ -2729,12 +2731,13 @@ function teColor(c){const T=TE;if(!T)return;T.barDown=0;closePop();const[i,j]=te
 function teHiToggle(){const T=TE;if(!T)return;T.hlOn=!T.hlOn;const[i,j]=teRange();
  if(T.hlOn){if(j>i&&!teCur().h)teApply(q=>({c:q.c||null,h:txHl,b:q.b?1:0}));else teRefBar();toast('Toca un color de arriba para resaltar')}
  else{if(T.pend)T.pend={...T.pend,h:null};teRefBar()}}
-function teRelToggle(){if(!TE)return;const screen=Math.round(TE.fw*64*view.z);txRel=!txRel;teSizes(false);
- try{localStorage.setItem('lienzo-txrel',txRel?'1':'0');if(!txRel)localStorage.setItem(teZKey(),view.z)}catch(e){}
- if(txRel){if(!TE.o){TE.fw=teNewFw();TE.lfs=-1}}else if(!TE.o)txSz=TE_SIZES.reduce((m,v)=>Math.abs(v-screen)<Math.abs(m-screen)?v:m);
- teStyle();teRefBar()}
+function teRelToggle(){if(!TE)return;const screen=Math.round(TE.fw*64*view.z);let had=false;try{had=TE_FIX.has(teFKey())||!!localStorage.getItem(teFKey())}catch(e){}
+ txRel=!txRel;teSizes(false);try{localStorage.setItem('lienzo-txrel',txRel?'1':'0')}catch(e){}
+ /* al apagarlo vuelve el tamaño que ya estaba elegido; si nunca se eligió, se queda el que se ve ahora */
+ if(!txRel&&!had)teSetFix(TE.fw,TE_SIZES.reduce((m,v)=>Math.abs(v-screen)<Math.abs(m-screen)?v:m));
+ if(!TE.o){TE.fw=teNewFw();TE.lfs=-1}teStyle();teRefBar()}
 function teSetF(k){if(!TE)return;TE.ff=k;txFont=k;try{localStorage.setItem('lienzo-txfont',k)}catch(e){}TE.lfs=-1;teStyle();teMirror();teRefBar()}
-function teSetS(v){if(!TE||txRel)return;TE.fw=v/teRefZ()/64;txSz=v;TE.lfs=-1;teStyle();teRefBar();setTimeout(teReveal,30)}
+function teSetS(v){if(!TE||txRel)return;TE.fw=teSetFix(v/view.z/64,v).fw;txSz=v;TE.lfs=-1;teStyle();teRefBar();setTimeout(teReveal,30)}
 /* capa que muestra colores, resaltado y negrita debajo de la caja de escritura (la negrita va por contorno: no cambia anchos) */
 function teMirror(){const T=TE;if(!T)return;const m=T.m,v=T.el.value;m.textContent='';
  for(let i=0;i<v.length;){const q=T.a[i];let k=i+1;while(k<v.length&&T.a[k].c===q.c&&T.a[k].h===q.h&&T.a[k].b===q.b)k++;
