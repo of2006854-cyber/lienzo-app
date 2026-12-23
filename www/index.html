@@ -945,12 +945,12 @@ function arrToRs(a){const rs=[];for(const q of a){const l=rs[rs.length-1];if(l&&
 function paintC(s,c){s.c=c;if(s.rs){const rs=arrToRs(rsToArr(s.rs,String(s.tx).length).map(q=>({...q,c:null})));if(rs)s.rs=rs;else delete s.rs}}
 /* pick(tipo,color) da el color con que pintar ('h' resaltado, 't' texto) o null para saltarlo; la fuente ya va puesta en g */
 /* banda del resaltado: lo que ocupan las letras (de la más alta a la que baja), no todo el renglón. g: fuente a 64px y base 'middle' */
-function hlBand(g){const a=g.measureText('Hbdhkl'),x=g.measureText('H'),base=41+x.actualBoundingBoxDescent;return{T:Math.max(0,41-a.actualBoundingBoxAscent-2),B:Math.min(82,base+18)}}
+function hlBand(g,line){const x=g.measureText('x'),base=41+x.actualBoundingBoxDescent,H=base-41+g.measureText('Hbdhkl').actualBoundingBoxAscent,m=H*.17,
+ low=/[gjpqyçQ,;()\[\]{}_|]/.test(line||'')?41+g.measureText(line).actualBoundingBoxDescent+1:0;return{T:Math.max(-9,base-H-m),B:Math.min(90,Math.max(base+m,low))}}
 /* como en Word: un tono claro se pinta sólido; uno oscuro (o en hoja oscura) va transparente para que la letra se lea */
 function hlA(c){const h=String(c);if(dark||!/^#[0-9a-f]{6}$/i.test(h))return .35;const v=i=>parseInt(h.slice(i,i+2),16)/255;return .2126*v(1)+.7152*v(3)+.0722*v(5)>.45?1:.35}
 function txtPaint(g,s,pick){const t=String(s.tx).replace(/\s+$/,''),a=rsToArr(s.rs,t.length),al=g.globalAlpha;g.textBaseline='middle';g.textAlign='left';g.lineJoin='round';
- const band=hlBand(g);
- for(const pass of['h','t']){let at=0;t.split('\n').forEach((l,i)=>{const y=13+82*i;for(let j=0;j<l.length;){const q=a[at+j];let k=j+1;while(k<l.length&&a[at+k].c===q.c&&a[at+k].h===q.h&&a[at+k].b===q.b)k++;
+ for(const pass of['h','t']){let at=0;t.split('\n').forEach((l,i)=>{const y=13+82*i,band=hlBand(g,l);for(let j=0;j<l.length;){const q=a[at+j];let k=j+1;while(k<l.length&&a[at+k].c===q.c&&a[at+k].h===q.h&&a[at+k].b===q.b)k++;
     const x=13+g.measureText(l.slice(0,j)).width,part=l.slice(j,k);
     if(pass==='h'){const c=q.h&&pick('h',q.h);if(c){g.globalAlpha=al*(c.a??hlA(c.c||c));g.fillStyle=c.c||c;g.fillRect(x,y+band.T,g.measureText(l.slice(0,k)).width+13-x,band.B-band.T);g.globalAlpha=al}}
     else{const c=pick('t',q.c||s.c);if(c){g.fillStyle=String(c);g.fillText(part,x,y+41);if(q.b){g.strokeStyle=String(c);g.lineWidth=2.9;g.strokeText(part,x,y+41)}}}
@@ -2810,9 +2810,9 @@ function teSetF(k){if(!TE)return;TE.ff=k;txFont=k;try{localStorage.setItem('lien
 function teSetS(v){if(!TE||txRel)return;TE.fw=teSetFix(v/view.z/64,v).fw;txSz=v;TE.lfs=-1;teStyle();teRefBar();setTimeout(teReveal,30)}
 /* capa que muestra colores, resaltado y negrita debajo de la caja de escritura (la negrita va por contorno: no cambia anchos) */
 function teMirror(){const T=TE;if(!T)return;const m=T.m,v=T.el.value;m.textContent='';
- const g=document.createElement('canvas').getContext('2d');g.font='400 64px '+TFONTS[T.ff].s;g.textBaseline='middle';const band=hlBand(g);g.textBaseline='alphabetic';const fm=g.measureText('x'),top=(82-fm.fontBoundingBoxAscent-fm.fontBoundingBoxDescent)/2,em=u=>(u/64)+'em';
- for(let i=0;i<v.length;){const q=T.a[i];let k=i+1;while(k<v.length&&T.a[k].c===q.c&&T.a[k].h===q.h&&T.a[k].b===q.b)k++;
-  const x=document.createElement('span'),c=col(q.c||T.c);x.textContent=v.slice(i,k);x.style.color=c;if(q.b)x.style.webkitTextStroke='0.045em '+c;if(q.h){const h='color-mix(in srgb,'+col(q.h)+' '+hlA(col(q.h))*100+'%,transparent)';x.style.padding='.5em 0';x.style.background='linear-gradient('+h+','+h+') no-repeat 0 '+em(band.T-top+32)+' / 100% '+em(band.B-band.T)}m.appendChild(x);i=k}
+ const g=document.createElement('canvas').getContext('2d');g.font='400 64px '+TFONTS[T.ff].s;g.textBaseline='middle';const bands=v.split('\n').map(l=>hlBand(g,l));g.textBaseline='alphabetic';const fm=g.measureText('x'),top=(82-fm.fontBoundingBoxAscent-fm.fontBoundingBoxDescent)/2,em=u=>(u/64)+'em';
+ for(let i=0;i<v.length;){const q=T.a[i];let k=i+1;while(k<v.length&&v[k-1]!=='\n'&&T.a[k].c===q.c&&T.a[k].h===q.h&&T.a[k].b===q.b)k++;
+  const band=bands[v.slice(0,i).split('\n').length-1],x=document.createElement('span'),c=col(q.c||T.c);const tx=document.createElement('span');tx.textContent=v.slice(i,k);tx.style.position='relative';x.appendChild(tx);x.style.color=c;if(q.b)x.style.webkitTextStroke='0.045em '+c;if(q.h){const h='color-mix(in srgb,'+col(q.h)+' '+hlA(col(q.h))*100+'%,transparent)';x.style.padding='.5em 0';x.style.background='linear-gradient('+h+','+h+') no-repeat 0 '+em(band.T-top+32)+' / 100% '+em(band.B-band.T)}m.appendChild(x);i=k}
  m.appendChild(document.createTextNode('\u200b'))}
 /* al escribir o borrar, los estilos siguen a sus letras */
 function teSync(){const T=TE,v=T.el.value,o=T.v;if(v===o)return;let p=0,q=0;const max=Math.min(v.length,o.length),end=T.el.selectionEnd;
