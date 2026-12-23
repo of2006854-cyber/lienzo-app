@@ -2728,30 +2728,44 @@ const teBar=document.createElement('div');teBar.id='tebar';
 teBar.style.cssText='position:fixed;left:8px;right:8px;display:none;flex-wrap:wrap;gap:6px;align-items:center;z-index:41;padding:6px;border-radius:12px;background:var(--ui);color:var(--ui-t);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.25);font:600 13px system-ui,sans-serif';
 const teBtn=(txt,fn,fam)=>{const b=document.createElement('button');b.textContent=txt;b.style.cssText='flex:none;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit'+(fam?';font-family:'+fam:'');
  b.addEventListener('pointerdown',ev=>{ev.preventDefault();if(TE)TE.barDown=1});b.onclick=()=>{fn();if(TE){TE.barDown=0;try{TE.el.focus()}catch(e){}}};teBar.appendChild(b);return b};
-const teFB={},TE_SIZES=[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72];
+const TE_SIZES=[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72];
 let txRel=(()=>{try{return localStorage.getItem('lienzo-txrel')!=='0'}catch(e){return true}})(),txHl=(()=>{try{return localStorage.getItem('lienzo-txhl')||'#E9AA00'}catch(e){return'#E9AA00'}})();
-for(const k in TFONTS)teFB[k]=teBtn(TFONTS[k].n,()=>teSetF(k),TFONTS[k].s);
-const teBB=teBtn('N',()=>teBold());teBB.style.cssText+=';font-weight:900;min-width:40px;font-size:16px';teBB.title='Negrita';teBB.setAttribute('aria-label','Negrita');
-const teHB=teBtn('🖍 Resaltar',()=>teHiToggle());
-const teHX=teBtn('✕ Quitar',()=>teApply(q=>({c:q.c||null,h:null,b:q.b?1:0})));teHX.title='Quitar resaltado';
-const teBr=document.createElement('i');teBr.style.cssText='flex:0 0 100%;height:0';teBar.appendChild(teBr);
-const teRB=teBtn('Relativo',()=>teRelToggle()),teZB=teBtn('Tamaño',()=>teSizes(teZL.hidden));
-teBtn('✓ Listo',()=>teCommit()).style.marginLeft='auto';
-const teZL=document.createElement('div');teZL.hidden=true;teZL.style.cssText='position:absolute;top:calc(100% + 4px);left:8px;width:130px;overflow-y:auto;padding:4px;border-radius:12px;background:var(--ui);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;flex-direction:column;gap:2px';teBar.appendChild(teZL);
-const teZI={};for(const v of TE_SIZES){const b=teBtn(String(v),()=>{teSetS(v);teSizes(false)});b.style.border='0';teZL.appendChild(b);teZI[v]=b}
+/* orden: tipo de letra, Rel, tamaño, negrita, resaltado */
+const teFBt=teBtn('',()=>teDrop('font',teFBt));teFBt.title='Tipo de letra';
+const teRB=teBtn('',()=>teRelToggle());teRB.title='Tamaño relativo a la pantalla';teRB.setAttribute('role','switch');
+teRB.innerHTML='Rel<i style="position:relative;width:28px;height:16px;border-radius:8px;flex:none"><i style="position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s"></i></i>';
+const teZB=teBtn('',()=>teDrop('size',teZB));teZB.title='Tamaño de letra';
+const teBB=teBtn('N',()=>teBold());teBB.title='Negrita';teBB.setAttribute('aria-label','Negrita');
+const teHB=teBtn('',()=>teDrop('hi',teHB));teHB.title='Resaltar';teHB.setAttribute('aria-label','Resaltar');
+teHB.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l-4 4v3h5l3-3M9 11l7-7 5 5-7 7-5-5z"/></svg><i style="display:block;width:20px;height:4px;border-radius:2px"></i>';
+teHB.style.flexDirection='column';teHB.style.gap='1px';
+const teDD=document.createElement('div');teDD.hidden=true;teDD.style.cssText='position:absolute;top:calc(100% + 6px);left:0;display:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:5px;border-radius:12px;background:var(--ui);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35)';teBar.appendChild(teDD);
+let teDDk='';
 document.body.appendChild(teBar);
-/* barra de texto: centrada y del ancho de su contenido; una fila si cabe (tablet, horizontal), dos si no (celular) */
+/* barra de texto: una sola fila compacta y centrada, en celular y tablet */
 function teBarLayout(){const tab=Math.min(screen.width,screen.height)>=600;
- for(const b of teBar.querySelectorAll(':scope>button')){b.style.minHeight=tab?'44px':'36px';b.style.minWidth=tab?'46px':'36px';b.style.padding=tab?'0 16px':'0 10px';b.style.fontSize=b===teBB?(tab?'18px':'16px'):(tab?'15px':'13px')}
- Object.assign(teBar.style,{left:'50%',right:'auto',transform:'translateX(-50%)',width:'max-content',gap:tab?'8px':'6px',padding:tab?'8px':'6px',borderRadius:'16px',flexWrap:'nowrap',maxWidth:'none'});
- teBr.style.display='none';if(teBar.offsetWidth<=innerWidth-16)return;
- teBr.style.display='';teBar.style.flexWrap='wrap';teBar.style.maxWidth='calc(100vw - 16px)'}
+ Object.assign(teBar.style,{left:'50%',right:'auto',transform:'translateX(-50%)',width:'max-content',maxWidth:'calc(100vw - 12px)',flexWrap:'nowrap',gap:tab?'6px':'4px',padding:tab?'6px':'5px',borderRadius:'14px'});
+ for(const b of teBar.querySelectorAll(':scope>button'))Object.assign(b.style,{display:b.hidden?'none':'inline-flex',alignItems:'center',justifyContent:'center',height:tab?'38px':'34px',minHeight:'0',minWidth:tab?'40px':'34px',padding:'0 '+(tab?'11px':'8px'),gap:b===teHB?'1px':'5px',fontSize:b===teBB?'16px':'13px',whiteSpace:'nowrap'});
+ teBB.style.fontWeight='900'}
+function teDrop(key,btn){const same=key&&teDDk===key;teDD.hidden=true;teDD.style.display='none';teDD.textContent='';teDDk='';if(!key||same||!TE)return;
+ closePop();teDDk=key;const q=teCur();
+ const item=(txt,fn,on,fam)=>{const b=teBtn(txt,()=>{fn();teDrop(null)},fam);b.style.border='0';teOn(b,on);teDD.appendChild(b);return b};
+ teDD.hidden=false;
+ if(key==='hi'){Object.assign(teDD.style,{display:'grid',gridTemplateColumns:'repeat(6,32px)',gap:'6px',padding:'8px',width:'max-content'});
+  for(const c of [...COLORS,...PAL]){const b=item('',()=>teHi(c),false);b.style.cssText+=';height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:'+col(c)+(q.h===c?';outline:2px solid var(--ui-t);outline-offset:1px':'');b.setAttribute('aria-label','Resaltar '+c)}
+  const x=item('Sin resaltado',()=>teHi(null),false);x.style.gridColumn='1/-1';x.style.border='1px solid var(--line)'}
+ else{Object.assign(teDD.style,{display:'flex',flexDirection:'column',gap:'2px',padding:'5px',width:key==='size'?'64px':'140px'});
+  if(key==='font')for(const k in TFONTS)item(TFONTS[k].n,()=>teSetF(k),k===TE.ff,TFONTS[k].s).style.flex='none';
+  else{const cur=teSize();for(const v of TE_SIZES){const b=item(String(v),()=>teSetS(v),v===cur);b.style.flex='none';if(v===cur)setTimeout(()=>{teDD.scrollTop=b.offsetTop-60},0)}}}
+ const vh=window.visualViewport?visualViewport.height:innerHeight,r=teBar.getBoundingClientRect(),w=teDD.offsetWidth;
+ teDD.style.left=(Math.max(8,Math.min(r.left+btn.offsetLeft,innerWidth-w-8))-r.left-1)+'px';
+ teDD.style.maxHeight=Math.max(110,Math.min(360,vh-r.bottom-14))+'px'}
 /* paleta de colores abierta mientras se escribe: debajo de la barra, nunca encima; si no hay sitio, la barra se aparta */
 function tePlacePop(){const pop=$('pop');if(!TE||!pop||pop.hidden)return;teBar.style.visibility='';
  const vh=window.visualViewport?visualViewport.height:innerHeight,r=teBar.getBoundingClientRect();let top=r.bottom+8,room=vh-top-8;
  if(room<220){teBar.style.visibility='hidden';top=tbTop()+6;room=vh-top-8}
  pop.style.boxSizing='border-box';pop.style.zIndex='43';pop.style.top=top+'px';pop.style.maxHeight=Math.max(120,Math.min(640,room))+'px'}
-{const _op=openPop,_cp=closePop;openPop=function(k,btn){_op(k,btn);tePlacePop()};closePop=function(){_cp();teBar.style.visibility='';const p=$('pop');if(p)p.style.zIndex=p.style.boxSizing=''}}
+{const _op=openPop,_cp=closePop;openPop=function(k,btn){if(TE)teDrop(null);_op(k,btn);tePlacePop()};closePop=function(){_cp();teBar.style.visibility='';const p=$('pop');if(p)p.style.zIndex=p.style.boxSizing=''}}
 addEventListener('resize',()=>{if(TE){teBarLayout();tePlacePop()}});
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(TE)tePlacePop()});
 function teSizes(open){teZL.hidden=!open;teZL.style.display=open?'flex':'none';if(!open)return;closePop();teZL.style.left=teZB.offsetLeft+'px';const vh=window.visualViewport?visualViewport.height:innerHeight,r=teBar.getBoundingClientRect();teZL.style.maxHeight=Math.max(120,vh-r.bottom-12)+'px';const cur=teZI[teSize()];teZL.scrollTop=cur?cur.offsetTop-40:0}
@@ -2767,23 +2781,24 @@ const teRange=()=>[TE.el.selectionStart,TE.el.selectionEnd];
 /* estilo que se ve en la selección o donde está el cursor */
 function teCur(){const[i,j]=teRange(),T=TE;if(j>i){const L=T.a.slice(i,j);return{b:L.every(q=>q.b),h:L.every(q=>q.h)?L[0].h:null}}
  return T.pend&&T.pendAt===i?T.pend:(T.a[i-1]||T.a[i]||{c:null,h:null,b:0})}
-function teRefBar(){if(!TE)return;const T=TE,q=teCur();for(const k in teFB)teOn(teFB[k],k===T.ff);
- teOn(teBB,q.b);teOn(teHB,T.hlOn);teHB.style.boxShadow='inset 0 -4px 0 '+col(txHl);teBB.hidden=teHB.hidden=!!T.lbl;teHX.hidden=!T.hlOn;
- teOn(teRB,txRel);teRB.textContent=(txRel?'● ':'○ ')+'Relativo';
- teZB.disabled=txRel;teZB.style.opacity=txRel?'.4':'1';teZB.textContent=txRel?'Tamaño: auto':'Tamaño: '+teSize()+' ▾';const s=teSize();for(const v in teZI)teOn(teZI[v],+v===s);teBarLayout()}
+function teRefBar(){if(!TE)return;const T=TE,q=teCur(),F=TFONTS[T.ff],s=teSize();
+ const lab=F.n+' ▾';if(teFBt.textContent!==lab)teFBt.textContent=lab;teFBt.style.fontFamily=F.s;
+ teOn(teBB,q.b);teBB.hidden=teHB.hidden=!!T.lbl;
+ teHB.lastElementChild.style.background=col(q.h||txHl);teHB.style.background=q.h?'color-mix(in srgb,var(--acc) 30%,transparent)':'transparent';
+ teRB.setAttribute('aria-checked',String(txRel));const sw=teRB.querySelector('i');sw.style.background=txRel?'var(--acc)':'#7a828c';sw.firstChild.style.transform=txRel?'translateX(12px)':'none';sw.firstChild.style.background=txRel?'var(--acc-t)':'#fff';
+ teZB.disabled=txRel;teZB.style.opacity=txRel?'.4':'1';teZB.textContent=s+' ▾';teBarLayout()}
 function teApply(fn){const[i,j]=teRange(),T=TE;if(j>i){for(let k=i;k<j;k++)T.a[k]=fn({...T.a[k]})}else{T.pend=fn({...teCur()});T.pendAt=i}teMirror();teRefBar()}
 function teBold(){if(!TE)return;const v=teCur().b?0:1;teApply(q=>({c:q.c||null,h:q.h||null,b:v}))}
 function teColor(c){const T=TE;if(!T)return;T.barDown=0;closePop();const[i,j]=teRange(),n=T.el.value.length;
- if(T.hlOn){txHl=c;try{localStorage.setItem('lienzo-txhl',c)}catch(e){}teApply(q=>({c:q.c||null,h:c,b:q.b?1:0}))}
- else if(!n||(i===0&&j===n)){T.c=c;T.pend=null;for(const q of T.a)q.c=null;if(!T.o){color=c;pressSw()}teMirror();teRefBar()}
+ if(!n||(i===0&&j===n)){T.c=c;T.pend=null;for(const q of T.a)q.c=null;if(!T.o){color=c;pressSw()}teMirror();teRefBar()}
  else teApply(q=>({h:q.h||null,b:q.b?1:0,c:c===T.c?null:c}));
  try{T.el.focus({preventScroll:true})}catch(e){}}
-/* Resaltar: al activarlo pinta la selección; con él activo, los colores de arriba resaltan y repetir el mismo color lo quita */
-function teHiToggle(){const T=TE;if(!T)return;T.hlOn=!T.hlOn;const[i,j]=teRange();
- if(T.hlOn){if(j>i&&!teCur().h)teApply(q=>({c:q.c||null,h:txHl,b:q.b?1:0}));else teRefBar();toast('Toca un color de arriba para resaltar')}
- else{if(T.pend)T.pend={...T.pend,h:null};teRefBar()}}
+/* Resaltar: pinta la selección; sin selección, todo el texto y lo que se siga escribiendo. c=null lo quita */
+function teHi(c){const T=TE;if(!T)return;const[i,j]=teRange();if(c){txHl=c;try{localStorage.setItem('lienzo-txhl',c)}catch(e){}}
+ if(j>i)teApply(q=>({c:q.c||null,h:c,b:q.b?1:0}));
+ else{const cur=teCur();for(const q of T.a)q.h=c;T.pend={c:cur.c||null,h:c,b:cur.b?1:0};T.pendAt=i;teMirror();teRefBar()}}
 function teRelToggle(){if(!TE)return;const screen=Math.round(TE.fw*64*view.z);let had=false;try{had=TE_FIX.has(teFKey())||!!localStorage.getItem(teFKey())}catch(e){}
- txRel=!txRel;teSizes(false);try{localStorage.setItem('lienzo-txrel',txRel?'1':'0')}catch(e){}
+ txRel=!txRel;teDrop(null);try{localStorage.setItem('lienzo-txrel',txRel?'1':'0')}catch(e){}
  /* al apagarlo vuelve el tamaño que ya estaba elegido; si nunca se eligió, se queda el que se ve ahora */
  if(!txRel&&!had)teSetFix(TE.fw,TE_SIZES.reduce((m,v)=>Math.abs(v-screen)<Math.abs(m-screen)?v:m));
  if(!TE.o){TE.fw=teNewFw();TE.lfs=-1}teStyle();teRefBar()}
@@ -2817,9 +2832,9 @@ function teOpen(o,sx,sy){
  let T;
  if(o){const P=o.p,Ux=P[2]-P[0],Uy=P[3]-P[1],lu=Math.hypot(Ux,Uy)||1;T={o,wx:P[0],wy:P[1],ang:Math.atan2(Uy,Ux),fw:lu/(o.cw||o.iw/2),ff:o.ff||'arial',c:o.c,t:o.tx||''}}
  else{const fw=teNewFw(),[x,y]=tw(sx,sy);T={o:null,wx:x-.2*64*fw,wy:y-.84*64*fw,ang:0,fw,ff:txFont,c:color,t:''}}
- T.fw0=T.fw;T.ff0=T.ff;T.t0=T.t;T.c0=T.c;T.rs0=JSON.stringify((o&&o.rs)||null);T.a=rsToArr(o&&o.rs,T.t.length);T.v=T.t;T.hlOn=false;T.pend=null;T.lfs=-1;T.vy0=view.y;
+ T.fw0=T.fw;T.ff0=T.ff;T.t0=T.t;T.c0=T.c;T.rs0=JSON.stringify((o&&o.rs)||null);T.a=rsToArr(o&&o.rs,T.t.length);T.v=T.t;T.pend=null;T.lfs=-1;T.vy0=view.y;
  const e=document.createElement('textarea');e.className='te';e.wrap='off';e.spellcheck=false;e.rows=1;e.value=T.t;e.setAttribute('autocomplete','off');e.setAttribute('autocorrect','off');
- document.body.appendChild(e);T.el=e;{const m=document.createElement('div');m.className='te-m';m.setAttribute('aria-hidden','true');e.before(m);T.m=m}TE=T;teSizes(false);teMirror();
+ document.body.appendChild(e);T.el=e;{const m=document.createElement('div');m.className='te-m';m.setAttribute('aria-hidden','true');e.before(m);T.m=m}TE=T;teDrop(null);teMirror();
  if(o){T.orig=strokes.slice();strokes=strokes.filter(q=>q!==o);sel=[];draw()}
  e.addEventListener('input',()=>{if(TE&&TE.el===e){teSync();teMirror();teFit();teReveal();teRefBar()}});
  e.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();teCommit()}else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();teCommit()}ev.stopPropagation()});
@@ -2828,7 +2843,7 @@ function teOpen(o,sx,sy){
  e.focus({preventScroll:true});try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}if(prevEl){prevEl.previousSibling&&prevEl.previousSibling.className==='te-m'&&prevEl.previousSibling.remove();prevEl.remove()}
  cancelAnimationFrame(teRaf);teRaf=requestAnimationFrame(teLoop);
  setTimeout(teReveal,320);setTimeout(teReveal,750)}
-function teCommit(keepEl){const T=TE;if(!T)return;TE=null;cancelAnimationFrame(teRaf);if(!keepEl){kbHold=Date.now()+700;if(T.vy0!=null&&T.shifted){const y0=T.vy0,y1=view.y,t0=performance.now(),st=n=>{const k=Math.min(1,(n-t0)/220),e=1-Math.pow(1-k,3);view.y=y1+(y0-y1)*e;draw();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}const txt=T.el.value.replace(/\s+$/,''),empty=!txt.trim();if(!keepEl){T.m.remove();T.el.remove();teBar.style.display='none';teBar.style.visibility='';teSizes(false);closePop()}
+function teCommit(keepEl){const T=TE;if(!T)return;TE=null;cancelAnimationFrame(teRaf);if(!keepEl){kbHold=Date.now()+700;if(T.vy0!=null&&T.shifted){const y0=T.vy0,y1=view.y,t0=performance.now(),st=n=>{const k=Math.min(1,(n-t0)/220),e=1-Math.pow(1-k,3);view.y=y1+(y0-y1)*e;draw();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}const txt=T.el.value.replace(/\s+$/,''),empty=!txt.trim();if(!keepEl){T.m.remove();T.el.remove();teBar.style.display='none';teBar.style.visibility='';teDrop(null);closePop()}
  {const a=T.a.slice(0,txt.length),c=a.length&&a[0].c;if(c&&a.every(q=>q.c===c)){T.c=c;for(const q of a)q.c=null}T.rs=arrToRs(a)}
  if(T.o)strokes=T.orig;
  if(T.lbl){lbApply(T,txt,empty);return}
@@ -2847,7 +2862,7 @@ function teMakeNow(T,txt,empty){
  else{const o={img:1,fill:1,txt:1,tx:txt,ff:T.ff,id:newImgId(),src:k.src,iw:k.iw,ih:k.ih,cw:k.cw,ch:k.ch,c:T.c,w:0,p};if(T.rs)o.rs=T.rs;strokes.push(o);sel=keepTool?[]:[o]}
  draw();save()}
 editText=async function(o){teOpen(o)};
-textTap=function(sx,sy){const[x,y]=tw(sx,sy);for(let i=strokes.length-1;i>=0;i--){const q=strokes[i];if(q.txt&&pip(x,y,q.p)){teOpen(q);return}}teOpen(null,sx,sy)};
+textTap=function(sx,sy){const[x,y]=tw(sx,sy);for(let i=strokes.length-1;i>=0;i--){const q=strokes[i];if(q.txt&&pip(x,y,q.p)){teOpen(q);return}}if(TE){teCommit();return}teOpen(null,sx,sy)};
 cv.addEventListener('pointerdown',()=>{if(!TE)return;if(tool==='text')TE.hold=1;else teCommit()},true);
 addEventListener('pointerup',()=>{if(TE)setTimeout(()=>{if(TE)TE.hold=0},400)},true);
 addEventListener('pointercancel',()=>{if(TE)setTimeout(()=>{if(TE)TE.hold=0},400)},true);
