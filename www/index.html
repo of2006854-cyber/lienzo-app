@@ -8534,6 +8534,9 @@ window.lienzoDrive={run:cycle,sync:()=>kick(0),status:()=>({on:!!S.on,state,last
 <style id="iconos-css">
 :root[data-theme][data-theme] :is(#tb-pen,#tb-hl,#tb-fill,#tb-eraser,#tb-thk) svg{color:var(--ui-t);width:24px;height:24px}
 :root[data-theme][data-theme] #tb-eraser svg{color:#8a8d93}
+:root[data-theme="dark"][data-theme] :is(#tb-pen,#tb-hl) svg{color:#cbcbce;width:26px;height:26px}
+:root[data-theme="light"][data-theme] :is(#tb-pen,#tb-hl) svg{color:#000;width:26px;height:26px}
+:root[data-theme][data-theme] .tb :is(#tb-pen,#tb-hl){width:38px;height:38px;border-radius:50%}
 #tb-fill{box-shadow:none!important}
 #tb-thk i{display:none!important}
 /* modo claro: la fila elegida en el panel ya no queda negra */
@@ -8546,8 +8549,8 @@ window.lienzoDrive={run:cycle,sync:()=>kick(0),status:()=>({on:!!S.on,state,last
 (function(){
  const A='<svg class="ic" data-lz="1" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
  const IC={
-  'tb-pen':'<path style="fill:var(--inkp,#000)" d="M15.2 3.6a2.3 2.3 0 0 1 3.3 0l1.9 1.9a2.3 2.3 0 0 1 0 3.3L10.5 18.7 4 20l1.3-6.5z"/><path d="m13.6 5.2 5.2 5.2"/>',
-  'tb-hl':'<path style="fill:var(--inkh,#FFD60A)" d="M14.5 3.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L13 17l-6-6z"/><path style="fill:var(--inkh,#FFD60A);fill-opacity:.45" d="m7 11-1.5 4.5 3 3L13 17z"/><path style="fill:var(--inkh,#FFD60A)" d="m5.5 15.5 3 3-1.8 1.8H3.2z"/>',
+  'tb-pen':'<g transform="rotate(45 12 12)" stroke-width="1.7"><path style="fill:var(--inkp,#3b6aa6)" d="M8.8 16V3.8a2 2 0 0 1 2-2h2.4a2 2 0 0 1 2 2V16z"/><path d="M8.8 16 12 22.4 15.2 16"/><path fill="currentColor" stroke-width=".8" d="M11 20.4h2L12 22.4z"/></g>',
+  'tb-hl':'<g transform="rotate(45 12 12)" stroke-width="1.7"><rect style="fill:var(--inkh,#FFD60A)" x="7.3" y="1.6" width="9.4" height="11.6" rx="2.2"/><path d="M8.6 13.2 10 17.6h4l1.4-4.4"/><rect x="9.8" y="17.6" width="4.4" height="4.8" rx="1.6"/></g>',
   'tb-eraser':'<g transform="rotate(-45 12 12)"><rect x="2.5" y="7" width="19" height="10" rx="4" fill="#fff"/><path fill="#d6d8db" d="M10 7h7.500a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H10z"/></g>',
   'tb-fill':'<path d="m9.5 4.500 7 7-5.800 5.800a2 2 0 0 1-2.8 0l-4.200-4.200a2 2 0 0 1 0-2.8zM7 3l2.5 1.5M3.500 12h13"/><path style="fill:var(--fillc,#B52D32)" stroke-width="1.2" d="M19 13.500s3 3.600 3 5.600a3 3 0 0 1-6 0c0-2 3-5.600 3-5.600z"/>',
   'tb-thk':'<path stroke-width=".9" d="M3 5h18"/><path stroke-width="1.8" d="M3 9.500h18"/><path stroke-width="2.8" d="M3 14.500h18"/><path stroke-width="3.8" d="M3 20h18"/>'};
