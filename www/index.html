@@ -4732,7 +4732,7 @@ const fmtDur=ms=>{const m=Math.max(1,Math.round(ms/MIN));if(m<60)return m+' min'
 function rateLbl(c,r,P){const k={...c};applyRate(k,r,P);const n=Date.now();return fmtDur(k.lrn?k.due-n:dayN(k.due,n)*DAY)}
 const findDeck=id=>CARDS.decks.find(d=>d.id===id);
 
-async function openCards(){await cardsReady;openRoot();root.classList.add('cx');const P=async k=>{let v;try{v=await kvGet('pref:'+k)}catch(e){}if(v==null)try{v=localStorage.getItem(k)}catch(e){}return v};let t=await P('cx-tema');root.classList.toggle('cx2',t!=='1');let m=await P('cx-modo');root.classList.toggle('cx-l',m!=='oscuro');CURB=null;screenDecks()}
+async function openCards(){await cardsReady;openRoot();root.classList.add('cx');const P=async k=>{let v;try{v=await kvGet('pref:'+k)}catch(e){}if(v==null)try{v=localStorage.getItem(k)}catch(e){}return v};let t=await P('cx-tema');root.classList.toggle('cx2',t!=='1');const th=document.documentElement.dataset.theme;root.classList.toggle('cx-l',th?th==='light':!matchMedia('(prefers-color-scheme: dark)').matches);CURB=null;screenDecks()}
 
 /* actividad real = repasos confirmados del historial (los deshechos ya no están en él) */
 const keyDate=k=>{const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
@@ -4745,7 +4745,7 @@ function confetti(n=60){const C=root.classList.contains('cx2')?['#F72585','#F973
 async function cxMore(has){
  const l=root.classList.contains('cx-l'),two=root.classList.contains('cx2'),it=[];
  if(has)it.push({icon:'trophy',label:'Logros',sub:'Racha, metas e insignias',v:'ach'});
- it.push({icon:'up',label:'Importar tarjetas',sub:'ZIP, CSV, TXT, JSON o Anki',v:'imp'});if(has)it.push({icon:'down',label:'Exportar todos los mazos',sub:'Todo en un solo archivo comprimido',v:'expall'});it.push({label:l?'🌙 Modo oscuro':'☀️ Modo claro',v:'mode'},{label:'🎨 Cambiar colores',sub:two?'Ahora: fucsia y naranja':'Ahora: pistacho, jade y grafito',v:'theme'});
+ it.push({icon:'up',label:'Importar tarjetas',sub:'ZIP, CSV, TXT, JSON o Anki',v:'imp'});if(has)it.push({icon:'down',label:'Exportar todos los mazos',sub:'Todo en un solo archivo comprimido',v:'expall'});it.push({label:'🎨 Cambiar colores',sub:two?'Ahora: fucsia y naranja':'Ahora: pistacho, jade y grafito',v:'theme'});
  const v=await sheet('Más opciones',it);
  if(v==='ach')screenAch();
  else if(v==='imp')importFlow(null);
@@ -8534,10 +8534,23 @@ window.lienzoDrive={run:cycle,sync:()=>kick(0),status:()=>({on:!!S.on,state,last
 <style id="iconos-css">
 :root[data-theme][data-theme] :is(#tb-pen,#tb-hl,#tb-fill,#tb-eraser,#tb-thk) svg{color:var(--ui-t);width:24px;height:24px}
 :root[data-theme][data-theme] #tb-eraser svg{color:#8a8d93}
-:root[data-theme="dark"][data-theme] :is(#tb-pen,#tb-hl) svg{color:#cbcbce;width:26px;height:26px}
+:root[data-theme="dark"][data-theme] :is(#tb-pen,#tb-hl) svg{color:#000;width:26px;height:26px}
 :root[data-theme="light"][data-theme] :is(#tb-pen,#tb-hl) svg{color:#000;width:26px;height:26px}
 :root[data-theme][data-theme] .tb :is(#tb-pen,#tb-hl){width:38px;height:38px;border-radius:50%}
+:root[data-theme="light"][data-theme] :is(#ncur,#tb-view,#tb-un,#tb-re,#tb-menu,#tb-more) svg{color:#2c2c2b}
+:root[data-theme="dark"][data-theme] :is(#ncur,#tb-view,#tb-un,#tb-re,#tb-menu,#tb-more) svg{color:#f0efed}
+:root[data-theme="light"][data-theme] #tb-eraser svg{color:#000;opacity:1;width:26px;height:26px}
+:root[data-theme="dark"][data-theme] #tb-eraser svg{color:#000;opacity:1;width:26px;height:26px}
+/* menú de selección: iconos de línea como la barra */
+:root[data-theme][data-theme] :is(#sbar,#sbfly) .cxi{background:none;box-shadow:none;border:0;text-shadow:none;color:var(--c)}
+:root[data-theme][data-theme] :is(#sbar,#sbfly) .cxi svg{width:22px;height:22px;filter:none}
 #tb-fill{box-shadow:none!important}
+/* todos los iconos de la barra al mismo tamaño */
+:root[data-theme][data-theme] #tb button svg{width:24px!important;height:24px!important}
+/* borde negro en bolígrafo, resaltador y goma; el cubo usa el color de la gota */
+:root[data-theme][data-theme] :is(#tb-pen,#tb-hl,#tb-eraser) svg{color:#000}
+:root[data-theme][data-theme] :is(#tb-pen,#tb-hl,#tb-eraser) svg g{stroke-width:2}
+:root[data-theme][data-theme] #tb-fill svg{color:var(--fillc,#B52D32)}
 #tb-thk i{display:none!important}
 /* modo claro: la fila elegida en el panel ya no queda negra */
 :root[data-theme="light"][data-theme] #drw #dsc :is(.dr,.it){background:transparent!important}
@@ -8550,8 +8563,8 @@ window.lienzoDrive={run:cycle,sync:()=>kick(0),status:()=>({on:!!S.on,state,last
  const A='<svg class="ic" data-lz="1" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
  const IC={
   'tb-pen':'<g transform="rotate(45 12 12)" stroke-width="1.7"><path style="fill:var(--inkp,#3b6aa6)" d="M8.8 16V3.8a2 2 0 0 1 2-2h2.4a2 2 0 0 1 2 2V16z"/><path d="M8.8 16 12 22.4 15.2 16"/><path fill="currentColor" stroke-width=".8" d="M11 20.4h2L12 22.4z"/></g>',
-  'tb-hl':'<g transform="rotate(45 12 12)" stroke-width="1.7"><rect style="fill:var(--inkh,#FFD60A)" x="7.3" y="1.6" width="9.4" height="11.6" rx="2.2"/><path d="M8.6 13.2 10 17.6h4l1.4-4.4"/><rect x="9.8" y="17.6" width="4.4" height="4.8" rx="1.6"/></g>',
-  'tb-eraser':'<g transform="rotate(-45 12 12)"><rect x="2.5" y="7" width="19" height="10" rx="4" fill="#fff"/><path fill="#d6d8db" d="M10 7h7.500a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H10z"/></g>',
+  'tb-hl':'<path style="stroke:var(--inkh,#FFD60A)" stroke-width="3" stroke-opacity=".6" d="M5 22h13"/><g transform="rotate(45 12 11)" stroke-width="1.7"><rect style="fill:var(--inkh,#FFD60A)" x="7.2" y="0" width="9.6" height="11.5" rx="2"/><path d="M7.2 8.6h9.6"/><path fill="#fff" d="M8 11.5 9.6 16h4.8L16 11.5z"/><path style="fill:var(--inkh,#FFD60A)" d="M9.8 16h4.4v2.6l-4.4 2.8z"/></g>',
+  'tb-eraser':'<g transform="rotate(-45 12 12)" stroke-width="1.8"><rect x="2.5" y="7" width="19" height="10" rx="3.5" fill="#fff"/><path fill="#c9ccd1" d="M10 7h8a3.5 3.5 0 0 1 3.5 3.5v3A3.5 3.5 0 0 1 18 17h-8z"/></g>',
   'tb-fill':'<path d="m9.5 4.500 7 7-5.800 5.800a2 2 0 0 1-2.8 0l-4.200-4.200a2 2 0 0 1 0-2.8zM7 3l2.5 1.5M3.500 12h13"/><path style="fill:var(--fillc,#B52D32)" stroke-width="1.2" d="M19 13.500s3 3.600 3 5.600a3 3 0 0 1-6 0c0-2 3-5.600 3-5.600z"/>',
   'tb-thk':'<path stroke-width=".9" d="M3 5h18"/><path stroke-width="1.8" d="M3 9.500h18"/><path stroke-width="2.8" d="M3 14.500h18"/><path stroke-width="3.8" d="M3 20h18"/>'};
  function draw(){for(const id in IC){const b=document.getElementById(id);if(!b||b.querySelector('svg[data-lz]'))continue;
