@@ -103,7 +103,7 @@ public class LienzoAudioPlugin extends Plugin {
 
         tts = new TextToSpeech(getContext(), estado -> {
             if (estado != TextToSpeech.SUCCESS || tts == null) return;
-            tts.setLanguage(new Locale("es", "ES"));
+            tts.setLanguage(new Locale("es", "US"));
             ttsListo = true;
             if (pendiente != null) hablar(pendiente);
             pendiente = null;
