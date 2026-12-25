@@ -14,12 +14,16 @@ import android.speech.tts.TextToSpeech;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /* Repaso con audífonos: lee la tarjeta en voz alta y recibe los toques como botones multimedia. */
@@ -30,6 +34,7 @@ public class LienzoAudioPlugin extends Plugin {
     private TextToSpeech tts;
     private boolean ttsListo = false;
     private String pendiente;
+    private String voz = "";
     private MediaSession sesion;
     private AudioTrack silencio;
     private int volBase;
@@ -85,16 +90,52 @@ public class LienzoAudioPlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         final String texto = call.getString("text", "");
+        final String elegida = call.getString("voz", "");
         h.post(() -> {
+            voz = elegida;
             if (ttsListo) hablar(texto);
             else pendiente = texto;
             call.resolve();
         });
     }
 
+    /* Voces en español instaladas; las que usan internet se marcan con "red" */
+    @PluginMethod
+    public void voices(PluginCall call) {
+        h.post(() -> {
+            List<String> nombres = new ArrayList<>();
+            try {
+                if (ttsListo) {
+                    for (android.speech.tts.Voice v : tts.getVoices()) {
+                        if (!"es".equals(v.getLocale().getLanguage())) continue;
+                        if (v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                        nombres.add(v.getName());
+                    }
+                }
+            } catch (Exception e) {
+                /* lista vacía */
+            }
+            Collections.sort(nombres);
+            JSArray a = new JSArray();
+            for (String n : nombres) a.put(n);
+            JSObject o = new JSObject();
+            o.put("voces", a);
+            call.resolve(o);
+        });
+    }
+
     private void hablar(String texto) {
         if (tts == null || texto == null) return;
         if (texto.length() > 3900) texto = texto.substring(0, 3900);
+        try {
+            if (voz != null && !voz.isEmpty()) {
+                for (android.speech.tts.Voice v : tts.getVoices()) {
+                    if (v.getName().equals(voz)) { tts.setVoice(v); break; }
+                }
+            }
+        } catch (Exception e) {
+            /* se queda con la voz actual */
+        }
         tts.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "lienzo");
     }
 
