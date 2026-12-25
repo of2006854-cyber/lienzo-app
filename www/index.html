@@ -8794,22 +8794,26 @@ window.lienzoDrive={run:cycle,sync:()=>kick(0),status:()=>({on:!!S.on,state,last
 /* Repaso con voz y audífonos */
 window.LZAU=(()=>{
  const P=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.LienzoAudio};
- let on=false,st=null,dicho=null,btn=null,reloj=0,oyendo=false,last=0;
- try{on=localStorage.getItem('lienzo-audio')==='1'}catch(e){}
+ let on=false,libre=false,aviso='',auto=0,st=null,dicho=null,btn=null,reloj=0,oyendo=false,last=0;
+ try{const v=localStorage.getItem('lienzo-audio');on=v==='1'||v==='2';libre=v==='2'}catch(e){}
  const texto=f=>{const c=f.cloneNode(true);c.querySelectorAll('.nf-hd,.nf-ft,button,input,textarea,select,audio,small,style,script').forEach(e=>e.remove());
   c.querySelectorAll('br,div,p,li,h1,h2,h3,tr').forEach(e=>e.append('. '));return c.textContent.replace(/\s+/g,' ').replace(/(\s*\.)+/g,'.').replace(/^[. ]+/,'').trim()};
  const hablar=()=>{if(!on||!st)return;const k=st.inn,lado=st.fl?1:0;if(dicho&&dicho[0]===k&&dicho[1]===lado)return;dicho=[k,lado];
-  P().speak({text:texto(st.fl?k.lastElementChild:k.firstElementChild)||'Tarjeta con imagen'})};
+  const t=texto(st.fl?k.lastElementChild:k.firstElementChild)||'Tarjeta con imagen';
+  P().speak({text:(aviso?aviso+'. ':'')+t});aviso='';clearTimeout(auto);
+  /* manos libres: tras leer la pregunta y unos segundos para pensar, muestra la respuesta */
+  if(libre&&!st.fl)auto=setTimeout(()=>{if(on&&libre&&st&&st.inn===k&&!st.fl&&st.fc.isConnected)st.flip()},t.split(' ').length*400+30000)};
  const tocar=e=>{if(!on||!st||!st.fc.isConnected||st.busy()||Date.now()-last<450)return;const b=e.b;
   if(!st.fl){if(b==='play'||b==='next'){last=Date.now();st.flip()}return}
-  const r={prev:0,play:1,volup:2,next:3}[b];if(r!==undefined){last=Date.now();st.go(r)}};
- const fin=()=>{clearInterval(reloj);reloj=0;st=null;dicho=null;if(btn){btn.remove();btn=null}const p=P();if(p)p.stop()};
- const pintar=()=>{btn.textContent=on?'🎧 Audio: sí':'🎧 Audio: no'};
+  const r={prev:0,play:1,volup:2,next:3}[b];if(r!==undefined){last=Date.now();if(libre)aviso=['Fallé','Me costó','Lo recuerdo','Lo domino'][r];st.go(r)}};
+ const fin=()=>{clearInterval(reloj);clearTimeout(auto);reloj=0;st=null;dicho=null;if(btn){btn.remove();btn=null}const p=P();if(!p)return;if(aviso&&on){p.speak({text:aviso+'. Repaso terminado.'});aviso='';setTimeout(()=>{if(!btn)p.stop()},3500)}else p.stop()};
+ const pintar=()=>{btn.textContent=!on?'🎧 Audio: no':libre?'🎧 Manos libres':'🎧 Audio: sí'};
  const activar=()=>{const p=P();if(!oyendo){oyendo=true;p.addListener('boton',tocar)}p.start().then(()=>{dicho=null;hablar()}).catch(()=>{on=false;if(btn)pintar()})};
  return{ver(o){if(!P())return;st=o;
   if(!btn){btn=document.createElement('button');btn.type='button';
    btn.style.cssText='position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:2147483000;padding:8px 12px;border-radius:20px;border:1px solid #8886;background:#222;color:#fff;font-size:13px';
-   btn.onclick=()=>{on=!on;try{localStorage.setItem('lienzo-audio',on?'1':'0')}catch(e){}pintar();if(on)activar();else P().stop()};
+   btn.onclick=()=>{if(!on){on=true;libre=false}else if(!libre)libre=true;else{on=false;libre=false}
+    try{localStorage.setItem('lienzo-audio',!on?'0':libre?'2':'1')}catch(e){}pintar();clearTimeout(auto);aviso='';if(on)activar();else P().stop()};
    document.body.append(btn);pintar();if(on)activar();
    let fuera=0;reloj=setInterval(()=>{fuera=st&&st.fc.isConnected?0:fuera+1;if(fuera>3)fin()},400)}
   setTimeout(hablar,50)}}
