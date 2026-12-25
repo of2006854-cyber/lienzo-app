@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GrabadoraPlugin.class);
         registerPlugin(ActualizadorNativoPlugin.class);
+        registerPlugin(LienzoAudioPlugin.class);
         super.onCreate(savedInstanceState);
         Window w = getWindow();
         // Usar también la zona de la cámara (notch) en celulares que la tengan
