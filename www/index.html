@@ -1861,6 +1861,9 @@ $('dl4').onclick=()=>{const w=window.open(URL.createObjectURL(dlBlob),'_blank');
 $('dl5').onclick=()=>{$('dlg').hidden=true};
 try{localStorage.setItem('lienzo-tema',dark?'d':'l')}catch(e){}
 $('dk').setAttribute('aria-pressed',dark);refreshSw();resize();
+/* copia segura del tema elegido: si el teléfono no llega a guardar localStorage al cerrar la app, se recupera de aquí */
+$('dk').addEventListener('click',()=>{idbPut('tema',dark?'d':'l')});
+idbGet('tema').then(t=>{if(!t)return;try{localStorage.setItem('lienzo-tema',t)}catch(e){}if((t==='d')!==dark){dark=t==='d';$('dk').setAttribute('aria-pressed',dark);refreshSw();draw()}});
 try{initUI()}catch(e){console.error(e)}
 try{initUI2()}catch(e){console.error(e)}
 init();
