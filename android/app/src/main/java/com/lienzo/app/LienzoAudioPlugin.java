@@ -136,8 +136,7 @@ public class LienzoAudioPlugin extends Plugin {
 
     private void hablar(String texto) {
         if (tts == null || texto == null) return;
-        if (texto.length() > 3900) texto = texto.substring(0, 3900);
-        try {
+                try {
             if (voz != null && !voz.isEmpty()) {
                 for (android.speech.tts.Voice v : tts.getVoices()) {
                     if (v.getName().equals(voz)) { tts.setVoice(v); break; }
@@ -146,7 +145,19 @@ public class LienzoAudioPlugin extends Plugin {
         } catch (Exception e) {
             /* se queda con la voz actual */
         }
-        tts.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "lienzo");
+        /* Android limita cada lectura: los textos largos se leen por partes, en fila */
+        int cola = TextToSpeech.QUEUE_FLUSH;
+        while (!texto.isEmpty()) {
+            int n = texto.length();
+            if (n > 3900) {
+                n = texto.lastIndexOf(". ", 3900) + 1;
+                if (n <= 0) n = texto.lastIndexOf(' ', 3900);
+                if (n <= 0) n = 3900;
+            }
+            tts.speak(texto.substring(0, n), cola, null, "lienzo");
+            texto = texto.substring(n).trim();
+            cola = TextToSpeech.QUEUE_ADD;
+        }
     }
 
     private void iniciar() {

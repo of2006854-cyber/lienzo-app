@@ -5674,7 +5674,7 @@ function runStudy(d,cards){
  const SES={id:uid('ss'),t0:Date.now(),ops:[],deck:d.id};
  /* sesión combinada: las tarjetas nuevas gastan el cupo diario de SU mazo raíz */
  const ncOf=c=>{if(!d.multi)return SES.deck;let x=XD.get(c);for(let g=0;x&&x.parent&&g<60;g++){const p=findDeck(x.parent);if(!p)break;x=p}return x?x.id:SES.deck};
- let combo=0,busy=false,prevW=0,idx=0,fl=false,total=Q.length,tick=0,tS=0,allow=[1,1,1,1];const S={again:0,hard:0,good:0,easy:0};
+ let combo=0,busy=false,prevW=0,idx=0,fl=false,total=Q.length,tick=0,tS=0,rem=-1,allow=[1,1,1,1];const S={again:0,hard:0,good:0,easy:0};
  const GONE=new Set();
  /* una tarjeta solo se muestra si sigue existiendo, no está suspendida ni enterrada */
  const valid=c=>!GONE.has(c)&&!c.sus&&c.bur!==todayK();
@@ -5698,15 +5698,15 @@ function runStudy(d,cards){
    const bm=bombEl(),rope=bm.querySelector('.rope'),spark=bm.querySelector('.spark'),num=bm.querySelector('.num');let len=0,last=-1;const burns=bm.querySelectorAll('.burn');
    let BS=30;try{BS=+localStorage.getItem('lienzo-bomba')||30}catch(e){}window.LZBOMBA=BS;
    const fmt=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
-   let t0=Date.now();tS=t0;num.textContent=fmt(BS);bm.style.cursor='pointer';
-   bm.onclick=e=>{e.stopPropagation();if(!tick)return;const L=[15,30,45,60,90,120,180];BS=L[(L.indexOf(BS)+1)%L.length];window.LZBOMBA=BS;try{localStorage.setItem('lienzo-bomba',BS)}catch(_){}t0=Date.now();num.textContent=fmt(BS);dispatchEvent(new Event('lzbomba'))};tick=setInterval(()=>{if(root.hidden){stopT();return}const left=Math.max(0,BS-(Date.now()-t0)/1000),n=Math.ceil(left),f=left/BS;
+   let TOT=300;try{TOT=+localStorage.getItem('lienzo-bomba-total')||300}catch(e){}if(rem<0)rem=TOT;let t0=Date.now();tS=t0;num.textContent=fmt(Math.ceil(rem));bm.style.cursor='pointer';
+   bm.onclick=e=>{e.stopPropagation();if(!tick)return;const L=[60,120,180,300,600,900,1200,1800,2700,3600];TOT=L[(L.indexOf(TOT)+1)%L.length];try{localStorage.setItem('lienzo-bomba-total',TOT)}catch(_){}rem=TOT;t0=Date.now();num.textContent=fmt(TOT);T('Tiempo total: '+TOT/60+' min')};tick=setInterval(()=>{if(root.hidden){stopT();return}const nw=Date.now();rem=Math.max(0,rem-(nw-t0)/1000);t0=nw;const left=rem,n=Math.ceil(left),f=left/TOT;
     num.textContent=fmt(n);for(const p of burns)p.style.strokeDasharray=(f*100)+' 200';
     if(!len){len=rope.getTotalLength();if(len)twist(rope,len,bm.querySelectorAll('.hb'),bm.querySelectorAll('.hf'))}if(len){const pt=rope.getPointAtLength(len*f);spark.setAttribute('transform','translate('+pt.x+' '+pt.y+')')}
     bm.classList.toggle('warn',n<=10&&n>0);bm.classList.toggle('hot',n<=5&&n>0);
     if(n!==last){last=n;if(n<=5&&n>0)try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
     if(!left){stopT();boom(bm.querySelector('.bomb'),wrap);bm.classList.remove('warn','hot');bm.classList.add('dead');burn(inn.firstChild);burn(inn.lastChild,1);
     const tm=E('div','nf-time');tm.innerHTML='<i>💥</i><b>¡Tiempo!</b>';fc.append(tm);tm.animate([{opacity:0,scale:.3},{opacity:1,scale:1.14,offset:.12},{opacity:1,scale:1,offset:.5},{opacity:0,scale:1.3}],{duration:1300,easing:'ease-out'}).onfinish=()=>tm.remove();
-    if(!spec)setTimeout(()=>{if(cur!==c||fl||busy||!fc.isConnected)return;flip(true)},2000)}},33);
+    setTimeout(()=>{if(cur===c&&fc.isConnected)summary()},2000)}},33);
   const ty=c.t&&TYPES[c.t]?c.t:'basic',TY=TYPES[ty],spec=TY&&TY.study?TY.study(c,{submit:()=>chk(),rev:STUDY.reverse}):null;
   const fc=E('div','st-fc'+(fl?' fl':'')+(spec?' ty-'+ty:'')),inn=E('div','st-in');
   const face=(cls,tag,txt,img,html,au)=>{const f=E('div','st-f '+cls);f.append(E('div','tg',tag));if(img){const im=E('img');im.src=img;im.loading='lazy';f.append(im)}if(au){const a=E('audio');a.controls=true;a.preload='metadata';a.src=au;f.append(a)}if(html&&html!==escH(txt)){const t=E('div','tx rich');t.innerHTML=html;const L=(txt||'').length;t.style.fontSize=(L>260?15:L>140?17:L>60?20:24)+'px';f.append(t)}else if(txt){const t=E('div','tx');t.textContent=txt;const L=txt.length;t.style.fontSize=(L>260?15:L>140?18:L>60?22:28)+'px';f.append(t)}for(const t of f.querySelectorAll('.tx')){t.lang='es';if((txt||'').length<=120)t.classList.add('cx-short')}return f};
@@ -8846,7 +8846,7 @@ window.LZAU=(()=>{
  const fin=()=>{clearInterval(reloj);clearTimeout(auto);reloj=0;st=null;dicho=null;if(btn){btn.remove();btn=null}if(bv){bv.remove();bv=null}if(bt){bt.remove();bt=null}const p=P();if(!p)return;if(aviso&&on){p.speak({text:aviso+'. Repaso terminado.',voz});aviso='';setTimeout(()=>{if(!btn)p.stop()},3500)}else p.stop()};
  const pintar=()=>{btn.textContent=!on?'🎧 no':libre?'🎧 libre':'🎧 sí'};
  const activar=()=>{const p=P();if(!oyendo){oyendo=true;p.addListener('boton',tocar)}p.start().then(()=>{dicho=null;hablar()}).catch(()=>{on=false;if(btn)pintar()})};
- return{ver(o){if(!P())return;st=o;try{voz=localStorage.getItem('lienzo-voz')||''}catch(e){}
+ return{P,leer:e=>decir(texto(e)),ver(o){if(!P())return;st=o;try{voz=localStorage.getItem('lienzo-voz')||''}catch(e){}
   if(!btn){btn=document.createElement('button');btn.type='button';
    btn.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483000;padding:8px 12px;border-radius:20px;border:1px solid #8886;background:#222;color:#fff;font-size:13px';
    btn.onclick=()=>{if(!on){on=true;libre=false}else if(!libre)libre=true;else{on=false;libre=false}
@@ -8917,10 +8917,11 @@ window.LZNOTAS=(()=>{
     o.push(it.some(x=>x[1])?'<div class="tl">'+it.map(x=>'<b>'+lin(x[0])+'</b>'+lin(x[1])).join('')+'</div>':'<ul>'+it.map(x=>'<li>'+lin(x[0])+'</li>').join('')+'</ul>');continue}
    o.push('<p>'+lin(s)+'</p>');i++}
   soltar();return o.join('')}
- const $n=h=>{el.innerHTML=h;el.scrollTop=0;return s=>el.querySelector(s)};
+ let sonando=false;const callar=()=>{if(!sonando)return;sonando=false;const p=window.LZAU.P();if(p)p.stop()};
+ const $n=h=>{callar();el.innerHTML=h;el.scrollTop=0;return s=>el.querySelector(s)};
  async function lista(){
   const q=$n('<div class="ntbar"><button id="x">← Volver</button><button id="nu">+ Nueva nota</button></div><h2>Notas</h2><div id="l"></div>');
-  q('#x').onclick=()=>el.hidden=true;q('#nu').onclick=()=>editar();
+  q('#x').onclick=()=>{callar();el.hidden=true};q('#nu').onclick=()=>editar();
   try{const a=await op('readonly',s=>s.getAll());for(const n of a.sort((x,y)=>y.id-x.id)){const b=document.createElement('button');b.className='it';b.textContent=n.t;b.onclick=()=>ver(n);q('#l').append(b)}
    if(!a.length)q('#l').textContent='Todavía no hay notas.'}catch(e){q('#l').textContent='No se pudieron leer las notas.'}}
  function editar(n){
@@ -8931,7 +8932,10 @@ window.LZNOTAS=(()=>{
    try{await op('readwrite',s=>s.put(x));ver(x)}catch(e){q('#g').textContent='No se guardó (sin espacio)'}}}
  function ver(n){
   const q=$n('<div class="ntbar"><button id="x">← Notas</button><button id="e">Editar</button><button id="d">Borrar</button></div><h2></h2><div id="ntc"></div>');
-  q('h2').textContent=n.t;q('#ntc').innerHTML=md(n.c);q('#x').onclick=lista;q('#e').onclick=()=>editar(n);
+  q('h2').textContent=n.t;q('#ntc').innerHTML=md(n.c);
+  if(window.LZAU.P()){const b=document.createElement('button');b.textContent='🔊 Escuchar';q('.ntbar').append(b);
+   b.onclick=async()=>{if(sonando){callar();b.textContent='🔊 Escuchar';return}sonando=true;b.textContent='⏹ Detener';
+    try{const p=window.LZAU.P();let voz='';try{voz=localStorage.getItem('lienzo-voz')||''}catch(e){}await p.start();if(sonando)await p.speak({text:n.t+'. '+window.LZAU.leer(q('#ntc')),voz})}catch(e){callar();b.textContent='No se pudo leer'}}}q('#x').onclick=lista;q('#e').onclick=()=>editar(n);
   let seguro=false;q('#d').onclick=async()=>{if(!seguro){seguro=true;q('#d').textContent='¿Borrar? Toca otra vez';return}await op('readwrite',s=>s.delete(n.id));lista()}}
  return{abrir(){if(!el){el=document.createElement('div');el.id='nt';document.body.append(el)}el.hidden=false;lista()},md}
 })();
