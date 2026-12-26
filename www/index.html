@@ -8671,11 +8671,11 @@ window.lienzoDrive={run:cycle,sync:()=>kick(0),status:()=>({on:!!S.on,state,last
   const g1=mk('h3'),b1=mk('div'),g2=mk('h3'),b2=mk('div'),g3=mk('h3'),b3=mk('div');
   g1.textContent='Tus datos';g2.textContent='Sincronización';g3.textContent='Aplicación';
   for(const b of[b1,b2,b3])b.style.cssText='display:flex;flex-direction:column;gap:8px';
-  pn.append(back,g1,b1,g2,b2,g3,b3);const nt=mk('button');nt.id='lnt';nt.type='button';nt.textContent='📝 Notas';nt.onclick=()=>window.LZNOTAS&&LZNOTAS.abrir();ft.append(nt,open,pn);
+  pn.append(back,g1,b1,g2,b2,g3,b3);ft.append(open,pn);
   const th=mk('button'),dk=document.getElementById('dk'),lbl=()=>{th.textContent=dk.getAttribute('aria-pressed')==='true'?'☀️ Cambiar a modo claro':'🌙 Cambiar a modo oscuro'};th.type='button';th.onclick=()=>{dk.click();lbl()};const g0=mk('h3');g0.textContent='Apariencia';back.after(g0,th);
   open.onclick=()=>{lbl();pn.hidden=false};back.onclick=()=>{pn.hidden=true};
   const place=()=>{for(const el of[...ft.children]){
-    if(el===open||el===pn||el.id==='lnn'||el.id==='lim'||el.id==='lnt')continue;
+    if(el===open||el===pn||el.id==='lnn'||el.id==='lim')continue;
     if(el.id==='lbk'||el.id==='lrs'||el.id==='lri')b1.append(el);
     else if(el.id==='lcd')b2.append(el);
     else{if(el.tagName==='BUTTON')el.classList.add('lz-x');b3.append(el)}}
@@ -8926,4 +8926,14 @@ window.LZNOTAS=(()=>{
  return{abrir(){if(!el){el=document.createElement('div');el.id='nt';document.body.append(el)}el.hidden=false;lista()},md}
 })();
 </script>
+<style>
+/* tamaño de letra de las Notas */
+#nt#nt{font-size:15px}
+#nt#nt h1{font-size:20px!important;line-height:1.3!important;margin:20px 0 8px!important}
+#nt#nt h2{font-size:18px!important;line-height:1.3!important;margin:18px 0 6px!important}
+#nt#nt h3{font-size:16px!important;line-height:1.3!important;margin:16px 0 6px!important}
+#nt#nt .card>:is(h1,h2,h3){font-size:17px!important;margin:2px 0 10px!important}
+#nt#nt .gr big{font-size:20px}
+#nt#nt .ntbar button{font-size:14px;padding:8px 12px}
+</style>
 </body>
