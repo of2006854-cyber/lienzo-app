@@ -4828,12 +4828,24 @@ function gameInfo(){const days=dayCounts(),today=days.get(todayK())||0;const d=n
  return{today,streak,best:Math.max(CARDS.best||0,streaks(days),streak),goal:CARDS.goal||20}}
 function confetti(n=60){const C=root.classList.contains('cx2')?['#F72585','#F97316']:['#84CC16','#059669','#ffffff'];for(let i=0;i<n;i++){const p=E('i','cx-conf');p.style.background=C[i%C.length];document.body.appendChild(p);const x=(Math.random()-.5)*innerWidth,y=-Math.random()*innerHeight*.6;
  p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+x*.7+'px,'+y+'px) rotate(360deg)',opacity:1,offset:.4},{transform:'translate('+x+'px,'+innerHeight*.3+'px) rotate(900deg)',opacity:0}],{duration:1100+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>p.remove()}}
+/* elegir la voz de lectura: tocar una la prueba y la deja guardada */
+async function cxVoz(P){
+ try{await P.start();let L=[];for(let i=0;i<20&&!L.length;i++){await new Promise(r=>setTimeout(r,250));L=(await P.voices()).voces||[]}
+  if(!L.length){T('No hay voces en español instaladas');return}
+  for(;;){let act='';try{act=localStorage.getItem('lienzo-voz')||''}catch(e){}
+   const v=await sheet('Voz de lectura',L.map((n,i)=>({label:(n===act?'✅ ':'')+'Voz '+(i+1),sub:/network/.test(n)?'Usa internet':'Sin internet',v:n})));
+   if(!v||!L.includes(v))break;try{localStorage.setItem('lienzo-voz',v)}catch(e){}
+   await P.speak({text:'Hola, esta es la voz '+(L.indexOf(v)+1)+'.',voz:v})}
+ }catch(e){T('No se pudo abrir la voz')}finally{try{P.stop()}catch(e){}}}
 async function cxMore(has){
  const l=root.classList.contains('cx-l'),two=root.classList.contains('cx2'),it=[];
  if(has)it.push({icon:'trophy',label:'Logros',sub:'Racha, metas e insignias',v:'ach'});
  it.push({icon:'up',label:'Importar tarjetas',sub:'ZIP, CSV, TXT, JSON o Anki',v:'imp'});if(has)it.push({icon:'down',label:'Exportar todos los mazos',sub:'Todo en un solo archivo comprimido',v:'expall'});it.push({label:'🎨 Cambiar colores',sub:two?'Ahora: fucsia y naranja':'Ahora: pistacho, jade y grafito',v:'theme'});
+ const vozP=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.LienzoAudio;
+ if(vozP)it.push({label:'🗣 Voz de lectura',sub:'Probar y elegir la voz del repaso',v:'voz'});
  const v=await sheet('Más opciones',it);
- if(v==='ach')screenAch();
+ if(v==='voz')cxVoz(vozP);
+ else if(v==='ach')screenAch();
  else if(v==='imp')importFlow(null);
  else if(v==='expall')exportFlow(CARDS.decks.slice());
  else if(v==='mode'){const x=root.classList.toggle('cx-l');kvSet('pref:cx-modo',x?'claro':'oscuro');try{localStorage.setItem('cx-modo',x?'claro':'oscuro')}catch(e){}T(x?'Modo claro':'Modo oscuro')}
@@ -8834,20 +8846,13 @@ window.LZAU=(()=>{
  const fin=()=>{clearInterval(reloj);clearTimeout(auto);reloj=0;st=null;dicho=null;if(btn){btn.remove();btn=null}if(bv){bv.remove();bv=null}if(bt){bt.remove();bt=null}const p=P();if(!p)return;if(aviso&&on){p.speak({text:aviso+'. Repaso terminado.',voz});aviso='';setTimeout(()=>{if(!btn)p.stop()},3500)}else p.stop()};
  const pintar=()=>{btn.textContent=!on?'🎧 no':libre?'🎧 libre':'🎧 sí'};
  const activar=()=>{const p=P();if(!oyendo){oyendo=true;p.addListener('boton',tocar)}p.start().then(()=>{dicho=null;hablar()}).catch(()=>{on=false;if(btn)pintar()})};
- return{ver(o){if(!P())return;st=o;
+ return{ver(o){if(!P())return;st=o;try{voz=localStorage.getItem('lienzo-voz')||''}catch(e){}
   if(!btn){btn=document.createElement('button');btn.type='button';
    btn.style.cssText='position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483000;padding:8px 12px;border-radius:20px;border:1px solid #8886;background:#222;color:#fff;font-size:13px';
    btn.onclick=()=>{if(!on){on=true;libre=false}else if(!libre)libre=true;else{on=false;libre=false}
     try{localStorage.setItem('lienzo-audio',!on?'0':libre?'2':'1')}catch(e){}pintar();clearTimeout(auto);aviso='';if(on)activar();else P().stop()};
    document.body.append(btn);pintar();
-   /* botón Voz: cada toque prueba la siguiente voz del teléfono y la deja elegida */
-   bv=btn.cloneNode();bv.textContent='🗣 Voz';bv.style.left='106px';
-   bv.onclick=async()=>{const p=P();if(!on){bv.textContent='🗣 Activa el audio';return}
-    const r=await p.voices(),L=r.voces||[];if(!L.length){bv.textContent='🗣 Sin voces';return}
-    const i=(L.indexOf(voz)+1)%L.length;voz=L[i];try{localStorage.setItem('lienzo-voz',voz)}catch(e){}
-    clearTimeout(auto);bv.textContent='🗣 '+(i+1)+'/'+L.length;
-    p.speak({text:'Hola, esta es la voz '+(i+1)+(/network/.test(voz)?', usa internet.':'.'),voz})};
-   document.body.append(bv);
+
 if(on)activar();
    let fuera=0;reloj=setInterval(()=>{fuera=st&&st.fc.isConnected?0:fuera+1;if(fuera>3)fin()},400)}
   setTimeout(hablar,50)}}
