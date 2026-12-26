@@ -8822,6 +8822,16 @@ window.LZAU=(()=>{
  const signos=t=>t.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').replace(/→|⇒|->/g,', lleva a ').replace(/←/g,', viene de ').replace(/↔/g,' en ambos sentidos con ').replace(/↑+/g,' aumento de ').replace(/↓+/g,' disminución de ').replace(/≈|~/g,' aproximadamente ').replace(/≠/g,' distinto de ').replace(/=/g,' igual a ').replace(/&/g,' y ')
   .replace(/α/g,' alfa ').replace(/β/g,' beta ').replace(/γ/g,' gamma ').replace(/δ|Δ/g,' delta ').replace(/κ/g,' kappa ')
   .replace(/\bvs\b\.?/gi,'versus').replace(/\bp\. ?ej\./gi,'por ejemplo').replace(/\bDr\./g,'doctor').replace(/\bDra\./g,'doctora').replace(/[•▪●◦*#_|]+/g,' ');
+ /* guiones y signos: solo se leen "más" o "menos" cuando de verdad lo son */
+ const ROM={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10,XI:11,XII:12,XIII:13,XIV:14,XV:15,XVI:16,XVII:17,XVIII:18,XIX:19,XX:20,XXI:21};
+ const operadores=l=>{
+  const formula=/ igual a |÷|dividido entre/.test(l);
+  l=l.replace(/^(\u0001?)\s*[-–—]\s+/,'$1').replace(/\(\s*\+\s*\)/g,' positivo ').replace(/\(\s*[-–−]\s*\)/g,' negativo ')
+   .replace(/\b(siglo|tipo|fase|grado|estadio|clase|capítulo)\s+([IVX]+)(?![\p{L}])/giu,(a,p,r)=>ROM[r]?p+' '+ROM[r]:a).replace(/\by\/o\b/gi,'y o')
+   .replace(/(^|[\s(:])[-−](?=\d)/g,'$1menos ');
+  if(formula)l=l.replace(/\s[-–−]\s/g,' menos ');
+  else l=l.replace(/\s*—\s*|\s+[-–]\s+/g,', ').replace(/(?<=[\p{L}\d])\+(?![\p{L}\d])(?!\s*[\p{L}\d])/gu,' positivo').replace(/(?<=\b(?:Na|K|H|Ca|Rh|CD\d))\+/g,' positivo ').replace(/\s*[()\[\]]\s*/g,', ');
+  return l.replace(/−/g,' menos ').replace(/\+/g,' más ').replace(/["“”«»]/g,'').replace(/ *,( *,)+/g,',').replace(/ +([,.;:])/g,'$1').replace(/,([.;:])/g,'$1').replace(/ {2,}/g,' ').replace(/^[, ]+/,'')};
  /* cómo se leen abreviaturas y símbolos (solo para la voz; la tarjeta no cambia) */
  const decir=t=>{
   const U={'mmhg':'milímetros de mercurio','meq':'miliequivalentes','mmol':'milimoles','mcg':'microgramos','µg':'microgramos','μg':'microgramos','ng':'nanogramos','mg':'miligramos','kg':'kilogramos','g':'gramos','km':'kilómetros','cm':'centímetros','mm':'milímetros','µm':'micrómetros','μm':'micrómetros','nm':'nanómetros','m':'metros','ml':'mililitros','dl':'decilitros','µl':'microlitros','μl':'microlitros','l':'litros','ui':'unidades internacionales','lpm':'latidos por minuto','rpm':'respiraciones por minuto','min':'minutos','seg':'segundos','s':'segundos','h':'horas','kcal':'kilocalorías'};
@@ -8834,10 +8844,8 @@ window.LZAU=(()=>{
    .replace(/\/\s*(mm³|mm3|m²|m2|ml|dl|[µμ]l|l|kg|min|h|d[ií]a)(?![\p{L}\d])/giu,(a,u)=>' por '+(POR[u.toLowerCase()]||u))
    .replace(/(?<![\p{L}\d])(mmHg|mEq|mmol|mcg|[µμ]g|mg|kg|km|cm|mm|ml|dl|lpm|rpm)(?![\p{L}\d²³])/giu,(a,u)=>uni(u))
    .replace(/°\s*C\b/g,' grados centígrados').replace(/%/g,' por ciento')
-   .replace(/(\d)\s*[-–](?=\d)/g,'$1 a ')
-   .replace(/−/g,' menos ').replace(/([\d)\]A-ZÁÉÍÓÚ]|metros|gramos|litros|mercurio)\s+[-–]\s+(?=[\d(\[\p{L}])/gu,'$1 menos ').replace(/(^|[\s(=:])[-–](?=\d)/g,'$1menos ')
-   .replace(/\s[-–]\s+(?=\()/g,' menos ').replace(/(?<![\p{L}])([A-Z][a-z]?)\s+[-–]\s+(?=[A-Z\d])/gu,'$1 menos ').replace(/\)\s*\/\s*(?=\d)/g,') dividido entre ')
-   .replace(/\+/g,' más ').replace(/±/g,' más o menos ').replace(/≥/g,' mayor o igual que ').replace(/≤/g,' menor o igual que ').replace(/>/g,' mayor que ').replace(/</g,' menor que ')
+   .replace(/(\d)[ \t]*[-–](?=\d)/g,'$1 a ')
+   .split('\n').map(operadores).join('\n').replace(/±/g,' más o menos ').replace(/≥/g,' mayor o igual que ').replace(/≤/g,' menor o igual que ').replace(/>/g,' mayor que ').replace(/</g,' menor que ')
    .replace(/≈|~/g,' aproximadamente ').replace(/=/g,' igual a ').replace(/÷/g,' dividido entre ').replace(/↑/g,' aumenta ').replace(/↓/g,' disminuye ').replace(/→|⇒/g,' produce ')
    .replace(/\s+/g,' ').trim()};
  const hablar=()=>{if(!on||!st)return;const k=st.inn,lado=st.fl?1:0;if(dicho&&dicho[0]===k&&dicho[1]===lado)return;dicho=[k,lado];
