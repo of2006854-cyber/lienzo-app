@@ -8816,13 +8816,18 @@ window.LZAU=(()=>{
  let on=false,libre=false,aviso='',auto=0,st=null,dicho=null,btn=null,reloj=0,oyendo=false,last=0;
  try{const v=localStorage.getItem('lienzo-audio');on=v==='1'||v==='2';libre=v==='2'}catch(e){}
  const texto=f=>{const c=f.cloneNode(true);c.querySelectorAll('.nf-hd,.nf-ft,button,input,textarea,select,audio,small,style,script').forEach(e=>e.remove());
-  c.querySelectorAll('br,div,p,li,h1,h2,h3,tr').forEach(e=>e.append('. '));return c.textContent.replace(/\s+/g,' ').replace(/(\s*\.)+/g,'.').replace(/^[. ]+/,'').trim()};
+  c.querySelectorAll('h1,h2,h3').forEach(e=>e.prepend('\u0001'));c.querySelectorAll('td,th,.br b').forEach(e=>e.append(', '));c.querySelectorAll('br,div,p,li,h1,h2,h3,tr').forEach(e=>e.append('\n'));
+  return c.textContent.split('\n').map(l=>l.replace(/\s+/g,' ').replace(/,\s*$/,'').trim()).filter(l=>l.replace(/[\u0001.,; ]/g,'')).map(l=>/[.!?:;…]$/.test(l)?l:l+'.').join('\n')};
+ /* signos y abreviaturas que la voz suele leer mal */
+ const signos=t=>t.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').replace(/→|⇒|->/g,', lleva a ').replace(/←/g,', viene de ').replace(/↔/g,' en ambos sentidos con ').replace(/↑+/g,' aumento de ').replace(/↓+/g,' disminución de ').replace(/≈|~/g,' aproximadamente ').replace(/≠/g,' distinto de ').replace(/=/g,' igual a ').replace(/&/g,' y ')
+  .replace(/α/g,' alfa ').replace(/β/g,' beta ').replace(/γ/g,' gamma ').replace(/δ|Δ/g,' delta ').replace(/κ/g,' kappa ')
+  .replace(/\bvs\b\.?/gi,'versus').replace(/\bp\. ?ej\./gi,'por ejemplo').replace(/\bDr\./g,'doctor').replace(/\bDra\./g,'doctora').replace(/[•▪●◦*#_|]+/g,' ');
  /* cómo se leen abreviaturas y símbolos (solo para la voz; la tarjeta no cambia) */
  const decir=t=>{
   const U={'mmhg':'milímetros de mercurio','meq':'miliequivalentes','mmol':'milimoles','mcg':'microgramos','µg':'microgramos','μg':'microgramos','ng':'nanogramos','mg':'miligramos','kg':'kilogramos','g':'gramos','km':'kilómetros','cm':'centímetros','mm':'milímetros','µm':'micrómetros','μm':'micrómetros','nm':'nanómetros','m':'metros','ml':'mililitros','dl':'decilitros','µl':'microlitros','μl':'microlitros','l':'litros','ui':'unidades internacionales','lpm':'latidos por minuto','rpm':'respiraciones por minuto','min':'minutos','seg':'segundos','s':'segundos','h':'horas','kcal':'kilocalorías'};
   const POR={'ml':'mililitro','dl':'decilitro','l':'litro','kg':'kilo','min':'minuto','h':'hora','día':'día','dia':'día','m²':'metro cuadrado','m2':'metro cuadrado','µl':'microlitro','μl':'microlitro','mm³':'milímetro cúbico','mm3':'milímetro cúbico'};
   const uni=u=>U[u.toLowerCase()]||u;
-  return t
+  return signos(t)
    .replace(/\(\s*[x×*]\s*\)|×/gi,' por ').replace(/(\d)\s*[x*]\s*(?=\d)/gi,'$1 por ').replace(/ [x*] /g,' por ')
    /* unidades después de un número, con o sin "por": 5 mg/kg/día */
    .replace(/(\d)\s*(mmHg|mEq|mmol|mcg|[µμ]g|ng|mg|kg|km|cm|mm|[µμ]m|nm|ml|dl|[µμ]l|UI|lpm|rpm|kcal|min|seg|[gmlLsh])(?![\p{L}\d²³])/giu,(a,n,u)=>n+' '+uni(u))

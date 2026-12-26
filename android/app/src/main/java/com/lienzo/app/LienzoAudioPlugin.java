@@ -145,18 +145,26 @@ public class LienzoAudioPlugin extends Plugin {
         } catch (Exception e) {
             /* se queda con la voz actual */
         }
-        /* Android limita cada lectura: los textos largos se leen por partes, en fila */
-        int cola = TextToSpeech.QUEUE_FLUSH;
-        while (!texto.isEmpty()) {
-            int n = texto.length();
-            if (n > 3900) {
-                n = texto.lastIndexOf(". ", 3900) + 1;
-                if (n <= 0) n = texto.lastIndexOf(' ', 3900);
-                if (n <= 0) n = 3900;
+        /* Lee frase por frase, con pausas y un tono distinto para títulos, preguntas y exclamaciones */
+        tts.stop();
+        int i = 0;
+        for (String linea : texto.split("\n")) {
+            boolean titulo = linea.startsWith("\u0001");
+            String[] frases = linea.replace("\u0001", "").trim().split("(?<=[.!?…;:])\\s+");
+            for (int k = 0; k < frases.length; k++) {
+                String f = frases[k];
+                if (f.isEmpty()) continue;
+                if (f.length() > 3900) f = f.substring(0, 3900);
+                float tono = 1.0f, ritmo = 0.96f;
+                if (titulo) { tono = 0.95f; ritmo = 0.88f; }
+                else if (f.endsWith("?")) tono = 1.08f;
+                else if (f.endsWith("!")) { tono = 1.12f; ritmo = 1.03f; }
+                tts.setPitch(tono);
+                tts.setSpeechRate(ritmo);
+                tts.speak(f, TextToSpeech.QUEUE_ADD, null, "lienzo" + (i++));
+                long pausa = k < frases.length - 1 ? 220 : (titulo ? 650 : 420);
+                tts.playSilentUtterance(pausa, TextToSpeech.QUEUE_ADD, "pausa" + (i++));
             }
-            tts.speak(texto.substring(0, n), cola, null, "lienzo");
-            texto = texto.substring(n).trim();
-            cola = TextToSpeech.QUEUE_ADD;
         }
     }
 
