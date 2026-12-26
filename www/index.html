@@ -8859,6 +8859,10 @@ window.LZAU=(()=>{
 #nt .fig{display:flex;gap:10px;overflow-x:auto;margin:10px 0}#nt .fig img{height:190px;border-radius:14px}
 #nt .tb2{overflow-x:auto}#nt table{border-collapse:collapse;font-size:14px}#nt td,#nt th{border:1px solid #8886;padding:8px;min-width:120px;vertical-align:top}
 #nt .tl{border-left:3px solid #8885;margin-left:6px;padding-left:14px}#nt .tl b{display:block;margin-top:12px}
+#nt .card{border:1px solid #8884;border-radius:16px;padding:12px;margin:14px 0}#nt .card>h1,#nt .card>h2,#nt .card>h3{text-align:center;margin-top:4px!important}
+#nt .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}#nt .gr.dos{grid-template-columns:1fr 1fr}#nt .gr>div{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}
+#nt .gr img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px;border:1px solid #8883}#nt .gr big{font-size:24px;font-weight:700}#nt .gr ul{margin:0;padding-left:18px}
+#nt .br{display:flex;flex-wrap:wrap;justify-content:space-between;margin:12px 0}#nt .br i{width:100%;height:12px;border-radius:9px;background:#8882;overflow:hidden}#nt .br u{display:block;height:100%}
 #nt .dn{width:220px;height:220px;border-radius:50%;margin:14px auto;-webkit-mask:radial-gradient(circle,#0000 52%,#000 53%);mask:radial-gradient(circle,#0000 52%,#000 53%)}
 #nt .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
 </style>
@@ -8871,18 +8875,29 @@ window.LZNOTAS=(()=>{
  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const lin=s=>esc(s.replace(/\\([.\-()\[\]#*_])/g,'$1')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
  const COL=['#2e8540','#8a6500','#ffc3a0','#8e3be8','#2f7de1','#d64550'];
+ const IMG=/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/;
+ const img=m=>'<img loading="lazy" referrerpolicy="no-referrer" alt="'+esc(m[1])+'" src="'+esc(m[2])+'" onerror="this.remove()">';
+ const widget=(h,o)=>{let t='';if(o.length&&/^<h[1-3]>/.test(o[o.length-1]))t=o.pop();o.push('<div class="card">'+t+h+'</div>')};
  function md(t){
   const L=t.replace(/\r/g,'').split('\n'),o=[];let fig=[],i=0;
   const vacia=k=>{while(k<L.length&&!L[k].trim())k++;return k};
   const soltar=()=>{if(fig.length)o.push('<div class="fig">'+fig.join('')+'</div>');fig=[]};
   /* gráfico: "imagen, nombre, ### 43%" repetido */
-  const porc=k=>{const a=[];for(;;){let j=vacia(k);while(L[j]&&L[j].startsWith('!['))j=vacia(j+1);const n=L[j],h=vacia(j+1),m=/^(?:#{1,4}\s*)?(\d+(?:[.,]\d+)?)\s*%$/.exec((L[h]||'').trim());if(!n||/^[#|*!]/.test(n)||!m)return{a,k};a.push([n.trim(),+m[1].replace(',','.')]);k=h+1}};
+  const porc=k=>{const a=[];for(;;){let j=vacia(k);while(L[j]&&L[j].startsWith('!['))j=vacia(j+1);const n=L[j],h=vacia(j+1),m=/^(#{1,4}\s*)?(\d+(?:[.,]\d+)?)\s*%$/.exec((L[h]||'').trim());if(!n||/^[#|*!]/.test(n)||!m)return{a,k};a.push([n.trim(),+m[2].replace(',','.'),!m[1]]);k=h+1}};
+  /* columnas: (imagen, nombre, lista opcional) repetido dos o más veces */
+  const cols=k=>{const a=[];for(;;){let j=vacia(k),m;const fs=[];while(m=IMG.exec((L[j]||'').trim())){fs.push(m);j=vacia(j+1)}
+    let n=(L[j]||'').trim(),num='';const q=/^#{1,4}\s*([\d.,]+)$/.exec(n);if(q){num=q[1];j=vacia(j+1);n=(L[j]||'').trim()}
+    if(!fs.length||!n||n.length>110||/^([#|!]|[*-]\s|[“"])/.test(n))return{a,k};j++;const li=[];let z=vacia(j);while(/^[*-]\s+/.test((L[z]||'').trim())){li.push(L[z].trim().slice(2));j=z+1;z=vacia(j)}
+    a.push({fs,n,num,li});k=j}};
   while(i<L.length){
    const s=L[i].trim();if(!s){i++;continue}
+   const c=cols(i);
+   if(c.a.length>1&&!porc(i).a.length){const ult=c.a[c.a.length-1];soltar();widget('<div class="gr'+(c.a.some(x=>x.li.length)?' dos':'')+'">'+c.a.map(x=>'<div>'+img(x.fs[0])+(x.num?'<big>'+x.num+'</big>':'')+'<b>'+lin(x.n)+'</b>'+(x.li.length?'<ul>'+x.li.map(v=>'<li>'+lin(v)+'</li>').join('')+'</ul>':'')+'</div>').join('')+'</div>',o);i=c.k;continue}
    const g=porc(i);
+   if(g.a.length>1&&g.a.every(p=>p[2])){const f=fig.join('');fig=[];widget((f?'<div class="fig">'+f+'</div>':'')+g.a.map((p,n)=>'<div class="br"><b>'+lin(p[0])+'</b><b>'+p[1]+'%</b><i><u style="width:'+Math.min(100,p[1])+'%;background:'+['#389a63','#387dc2','#d89a30','#9262c9'][n%4]+'"></u></i></div>').join(''),o);i=g.k;continue}
    if(g.a.length>1){soltar();const tot=g.a.reduce((x,y)=>x+y[1],0)||1;let ac=0;
-    o.push('<div class="dn" style="background:conic-gradient('+g.a.map((p,n)=>{const d=ac/tot*100;ac+=p[1];return COL[n%6]+' '+d+'% '+ac/tot*100+'%'}).join()+')"></div><div class="lg">'+g.a.map((p,n)=>'<p><i style="background:'+COL[n%6]+'"></i>'+lin(p[0])+' <b>'+p[1]+'%</b></p>').join('')+'</div>');i=g.k;continue}
-   let m=/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/.exec(s);
+    widget('<div class="dn" style="background:conic-gradient('+g.a.map((p,n)=>{const d=ac/tot*100;ac+=p[1];return COL[n%6]+' '+d+'% '+ac/tot*100+'%'}).join()+')"></div><div class="lg">'+g.a.map((p,n)=>'<p><i style="background:'+COL[n%6]+'"></i>'+lin(p[0])+' <b>'+p[1]+'%</b></p>').join('')+'</div>',o);i=g.k;continue}
+   let m=IMG.exec(s);
    if(m){fig.push('<img loading="lazy" referrerpolicy="no-referrer" alt="'+esc(m[1])+'" src="'+esc(m[2])+'" onerror="this.remove()">');i++;continue}
    soltar();
    if(m=/^(#{1,6})\s+(.*)/.exec(s)){const n=Math.min(3,Math.max(1,m[1].length-2));o.push('<h'+n+'>'+lin(m[2])+'</h'+n+'>');i++;continue}
