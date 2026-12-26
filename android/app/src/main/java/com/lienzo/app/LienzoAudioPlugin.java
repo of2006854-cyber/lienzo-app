@@ -38,6 +38,8 @@ public class LienzoAudioPlugin extends Plugin {
     private MediaSession sesion;
     private AudioTrack silencio;
     private int volBase;
+    /* momento del último botón de volumen del CELULAR (lo anota MainActivity) */
+    static volatile long teclaVolumen = 0;
 
     /* "Subir volumen" del auricular: se detecta el cambio y se devuelve el volumen a como estaba */
     private final Runnable vigilarVolumen = new Runnable() {
@@ -46,10 +48,16 @@ public class LienzoAudioPlugin extends Plugin {
             if (sesion == null) return;
             AudioManager am = audio();
             int v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-            if (v > volBase) {
+            if (v > volBase && android.os.SystemClock.uptimeMillis() - teclaVolumen > 1200) {
                 am.setStreamVolume(AudioManager.STREAM_MUSIC, volBase, 0);
                 avisar("volup");
             } else {
+                /* cambio hecho con el celular: se respeta (dejando un paso libre para el auricular) */
+                int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                if (v >= max && android.os.SystemClock.uptimeMillis() - teclaVolumen > 1200) {
+                    v = max - 1;
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
+                }
                 volBase = v;
             }
             h.postDelayed(this, 200);
@@ -92,7 +100,9 @@ public class LienzoAudioPlugin extends Plugin {
         final String texto = call.getString("text", "");
         final String elegida = call.getString("voz", "");
         h.post(() -> {
-            voz = elegida;
+            android.content.SharedPreferences pref = getContext().getSharedPreferences("lienzo_audio", Context.MODE_PRIVATE);
+            if (!elegida.isEmpty()) pref.edit().putString("voz", elegida).apply();
+            voz = pref.getString("voz", "");
             if (ttsListo) hablar(texto);
             else pendiente = texto;
             call.resolve();

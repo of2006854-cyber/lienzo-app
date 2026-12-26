@@ -60,4 +60,13 @@ public class MainActivity extends BridgeActivity {
         c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         c.hide(WindowInsetsCompat.Type.systemBars());
     }
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) {
+            LienzoAudioPlugin.teclaVolumen = android.os.SystemClock.uptimeMillis();
+        }
+        return super.dispatchKeyEvent(e);
+    }
 }
