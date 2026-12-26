@@ -7190,7 +7190,7 @@ function exReview(x,again){const S=exShow('xm-rev',{lead:xmBtn('back',exHome,'Mi
 /* ======================= Menú ⋮ → sección «Estudio» ======================= */
 function addMenu(){
  let pn=null;try{pn=PN&&PN.more}catch(e){}
- const defs=[['cards','Tarjetas',openCards,'#5eead4'],['present','Presentación',openSlides,'#fbbf6a'],['teach','Enséñalo',openTeach,'#a5b4fc'],['exam','Examen',openExam,'#f9a8d4']];
+ const defs=[['cards','Tarjetas',openCards,'#5eead4'],['present','Presentación',openSlides,'#fbbf6a'],['teach','Enséñalo',openTeach,'#a5b4fc'],['exam','Examen',openExam,'#f9a8d4'],['notas','Notas',()=>window.LZNOTAS.abrir(),'#fdba74']];
  const g=E('div','mg');
  for(const[ico,lb,fn,clr]of defs){const c=E('div','mc'),b=E('button');b.style.color=clr;b.type='button';b.innerHTML=ic(ico,21);b.title=lb;b.setAttribute('aria-label',lb);const l=E('span','lb',lb);b.onclick=()=>{try{closePop()}catch(e){}Promise.resolve().then(fn).catch(err=>{console.error(err);T('Ocurrió un error al abrir esta función')})};l.onclick=()=>b.click();c.append(b,l);g.append(c)}
  const h=E('div','ph2','Estudio');
@@ -7211,7 +7211,8 @@ window.LienzoStudyIO={
   try{if(st.leitner)await ltMerge(st.leitner)}catch(_){}
   return{nd,nc,ns}}};
 /* ===== API para la sincronización con Google Drive (módulo drive-sync-js) ===== */
-window.lzEstBack=()=>{const m=[...document.querySelectorAll('.es-md')].pop();
+window.lzEstBack=()=>{const nt=document.getElementById('nt');if(nt&&!nt.hidden){nt.hidden=true;return true}
+ const m=[...document.querySelectorAll('.es-md')].pop();
  if(m){dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));if(m.isConnected)m.remove();return true}
  if(root.hidden)return false;const b=hd.querySelector('button');b?b.click():closeRoot();return true};
 window.LienzoStudySync={
@@ -7726,6 +7727,7 @@ const F='<g fill="currentColor" fill-opacity=".22">';
 const I={
 Tarjetas:['#5eead4',F+'<rect x="3" y="8" width="13" height="12" rx="3"/></g><path d="M8 4h10a3 3 0 0 1 3 3v9"/>'],
 'Presentación':['#fbbf6a',F+'<rect x="3" y="4" width="18" height="12" rx="3"/></g><path d="M10 7.5l5 2.5-5 2.5zM12 16v4M8 20h8"/>'],
+'Notas':['#fdba74','<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M8 12h8M8 16h6"/>'],
 'Enséñalo':['#a5b4fc',F+'<path d="M2 9l10-5 10 5-10 5z"/></g><path d="M6 11.5V16c3 3 9 3 12 0v-4.500M22 9v6"/>'],
 Examen:['#f9a8d4',F+'<rect x="5" y="4" width="14" height="17" rx="3"/></g><path d="M9 4V3h6v1M8.500 13l2.500 2.500 4.500-5"/>'],
 fit:['#67d4ff','<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>'+F+'<rect x="8.500" y="8.500" width="7" height="7" rx="2"/></g>'],
@@ -8669,11 +8671,11 @@ window.lienzoDrive={run:cycle,sync:()=>kick(0),status:()=>({on:!!S.on,state,last
   const g1=mk('h3'),b1=mk('div'),g2=mk('h3'),b2=mk('div'),g3=mk('h3'),b3=mk('div');
   g1.textContent='Tus datos';g2.textContent='Sincronización';g3.textContent='Aplicación';
   for(const b of[b1,b2,b3])b.style.cssText='display:flex;flex-direction:column;gap:8px';
-  pn.append(back,g1,b1,g2,b2,g3,b3);ft.append(open,pn);
+  pn.append(back,g1,b1,g2,b2,g3,b3);const nt=mk('button');nt.id='lnt';nt.type='button';nt.textContent='📝 Notas';nt.onclick=()=>window.LZNOTAS&&LZNOTAS.abrir();ft.append(nt,open,pn);
   const th=mk('button'),dk=document.getElementById('dk'),lbl=()=>{th.textContent=dk.getAttribute('aria-pressed')==='true'?'☀️ Cambiar a modo claro':'🌙 Cambiar a modo oscuro'};th.type='button';th.onclick=()=>{dk.click();lbl()};const g0=mk('h3');g0.textContent='Apariencia';back.after(g0,th);
   open.onclick=()=>{lbl();pn.hidden=false};back.onclick=()=>{pn.hidden=true};
   const place=()=>{for(const el of[...ft.children]){
-    if(el===open||el===pn||el.id==='lnn'||el.id==='lim')continue;
+    if(el===open||el===pn||el.id==='lnn'||el.id==='lim'||el.id==='lnt')continue;
     if(el.id==='lbk'||el.id==='lrs'||el.id==='lri')b1.append(el);
     else if(el.id==='lcd')b2.append(el);
     else{if(el.tagName==='BUTTON')el.classList.add('lz-x');b3.append(el)}}
@@ -8844,6 +8846,69 @@ window.LZAU=(()=>{
    document.body.append(bv);if(on)activar();
    let fuera=0;reloj=setInterval(()=>{fuera=st&&st.fc.isConnected?0:fuera+1;if(fuera>3)fin()},400)}
   setTimeout(hablar,50)}}
+})();
+</script>
+<style>
+#nt{position:fixed;inset:0;z-index:2147483200;background:var(--paper,#fff);color:var(--ui-t,#222);overflow:auto;box-sizing:border-box;padding:0 16px 40px!important;font-size:16px;line-height:1.55}
+#nt[hidden]{display:none}
+#nt .ntbar{position:sticky;top:0;background:inherit;display:flex;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px;z-index:2}
+#nt button{border:1px solid #8886;border-radius:12px;background:transparent;color:inherit;padding:10px 14px;font:inherit}
+#nt .it{display:block;width:100%;text-align:left;margin:8px 0}
+#nt textarea,#nt input[type=text]{width:100%;box-sizing:border-box;border:1px solid #8886;border-radius:12px;background:transparent;color:inherit;padding:10px;font:inherit;margin:6px 0}
+#nt h1,#nt h2,#nt h3{line-height:1.3;margin:22px 0 8px!important;padding:0!important;position:static!important;display:block}#nt h3{font-size:18px}
+#nt .fig{display:flex;gap:10px;overflow-x:auto;margin:10px 0}#nt .fig img{height:190px;border-radius:14px}
+#nt .tb2{overflow-x:auto}#nt table{border-collapse:collapse;font-size:14px}#nt td,#nt th{border:1px solid #8886;padding:8px;min-width:120px;vertical-align:top}
+#nt .tl{border-left:3px solid #8885;margin-left:6px;padding-left:14px}#nt .tl b{display:block;margin-top:12px}
+#nt .dn{width:220px;height:220px;border-radius:50%;margin:14px auto;-webkit-mask:radial-gradient(circle,#0000 52%,#000 53%);mask:radial-gradient(circle,#0000 52%,#000 53%)}
+#nt .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
+</style>
+<script>
+/* Notas: pega el texto copiado (markdown) y se muestra ordenado. Guardado aparte: no toca los demás datos. */
+window.LZNOTAS=(()=>{
+ let el;
+ const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('lienzo-notas',1);r.onupgradeneeded=()=>r.result.createObjectStore('n',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ const op=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('n',m),r=f(t.objectStore('n'));t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(t.error)})};
+ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const lin=s=>esc(s.replace(/\\([.\-()\[\]#*_])/g,'$1')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ const COL=['#2e8540','#8a6500','#ffc3a0','#8e3be8','#2f7de1','#d64550'];
+ function md(t){
+  const L=t.replace(/\r/g,'').split('\n'),o=[];let fig=[],i=0;
+  const vacia=k=>{while(k<L.length&&!L[k].trim())k++;return k};
+  const soltar=()=>{if(fig.length)o.push('<div class="fig">'+fig.join('')+'</div>');fig=[]};
+  /* gráfico: "imagen, nombre, ### 43%" repetido */
+  const porc=k=>{const a=[];for(;;){let j=vacia(k);while(L[j]&&L[j].startsWith('!['))j=vacia(j+1);const n=L[j],h=vacia(j+1),m=/^(?:#{1,4}\s*)?(\d+(?:[.,]\d+)?)\s*%$/.exec((L[h]||'').trim());if(!n||/^[#|*!]/.test(n)||!m)return{a,k};a.push([n.trim(),+m[1].replace(',','.')]);k=h+1}};
+  while(i<L.length){
+   const s=L[i].trim();if(!s){i++;continue}
+   const g=porc(i);
+   if(g.a.length>1){soltar();const tot=g.a.reduce((x,y)=>x+y[1],0)||1;let ac=0;
+    o.push('<div class="dn" style="background:conic-gradient('+g.a.map((p,n)=>{const d=ac/tot*100;ac+=p[1];return COL[n%6]+' '+d+'% '+ac/tot*100+'%'}).join()+')"></div><div class="lg">'+g.a.map((p,n)=>'<p><i style="background:'+COL[n%6]+'"></i>'+lin(p[0])+' <b>'+p[1]+'%</b></p>').join('')+'</div>');i=g.k;continue}
+   let m=/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/.exec(s);
+   if(m){fig.push('<img loading="lazy" referrerpolicy="no-referrer" alt="'+esc(m[1])+'" src="'+esc(m[2])+'" onerror="this.remove()">');i++;continue}
+   soltar();
+   if(m=/^(#{1,6})\s+(.*)/.exec(s)){const n=Math.min(3,Math.max(1,m[1].length-2));o.push('<h'+n+'>'+lin(m[2])+'</h'+n+'>');i++;continue}
+   if(s[0]==='|'){const F=[];while(L[i]&&L[i].trim()[0]==='|')F.push(L[i++].trim().replace(/^\||\|$/g,'').split('|'));
+    o.push('<div class="tb2"><table>'+F.filter(f=>!f.every(c=>/^[\s:-]*$/.test(c))).map((f,n)=>'<tr>'+f.map(c=>n?'<td>'+lin(c.trim())+'</td>':'<th>'+lin(c.trim())+'</th>').join('')+'</tr>').join('')+'</table></div>');continue}
+   if(/^[*-]\s+/.test(s)){const it=[];while(i<L.length){const x=L[i];if(/^\s*[*-]\s+/.test(x))it.push([x.replace(/^\s*[*-]\s+/,''),'']);else if(/^\s{3,}\S/.test(x))it[it.length-1][1]+=x.trim()+' ';else if(x.trim())break;i++}
+    o.push(it.some(x=>x[1])?'<div class="tl">'+it.map(x=>'<b>'+lin(x[0])+'</b>'+lin(x[1])).join('')+'</div>':'<ul>'+it.map(x=>'<li>'+lin(x[0])+'</li>').join('')+'</ul>');continue}
+   o.push('<p>'+lin(s)+'</p>');i++}
+  soltar();return o.join('')}
+ const $n=h=>{el.innerHTML=h;el.scrollTop=0;return s=>el.querySelector(s)};
+ async function lista(){
+  const q=$n('<div class="ntbar"><button id="x">← Volver</button><button id="nu">+ Nueva nota</button></div><h2>Notas</h2><div id="l"></div>');
+  q('#x').onclick=()=>el.hidden=true;q('#nu').onclick=()=>editar();
+  try{const a=await op('readonly',s=>s.getAll());for(const n of a.sort((x,y)=>y.id-x.id)){const b=document.createElement('button');b.className='it';b.textContent=n.t;b.onclick=()=>ver(n);q('#l').append(b)}
+   if(!a.length)q('#l').textContent='Todavía no hay notas.'}catch(e){q('#l').textContent='No se pudieron leer las notas.'}}
+ function editar(n){
+  const q=$n('<div class="ntbar"><button id="x">Cancelar</button><button id="g">Guardar</button></div><input type="text" id="t" placeholder="Título"><textarea id="ntx" rows="14" placeholder="Pega aquí el texto copiado"></textarea>');
+  if(n){q('#t').value=n.t;q('#ntx').value=n.c}
+  q('#x').onclick=()=>n?ver(n):lista();
+  q('#g').onclick=async()=>{const c=q('#ntx').value;if(!c.trim())return;const x={id:n?n.id:Date.now(),t:q('#t').value.trim()||c.trim().split('\n')[0].replace(/[#*\\]/g,'').trim().slice(0,60),c};
+   try{await op('readwrite',s=>s.put(x));ver(x)}catch(e){q('#g').textContent='No se guardó (sin espacio)'}}}
+ function ver(n){
+  const q=$n('<div class="ntbar"><button id="x">← Notas</button><button id="e">Editar</button><button id="d">Borrar</button></div><h2></h2><div id="ntc"></div>');
+  q('h2').textContent=n.t;q('#ntc').innerHTML=md(n.c);q('#x').onclick=lista;q('#e').onclick=()=>editar(n);
+  let seguro=false;q('#d').onclick=async()=>{if(!seguro){seguro=true;q('#d').textContent='¿Borrar? Toca otra vez';return}await op('readwrite',s=>s.delete(n.id));lista()}}
+ return{abrir(){if(!el){el=document.createElement('div');el.id='nt';document.body.append(el)}el.hidden=false;lista()},md}
 })();
 </script>
 </body>
